@@ -8,6 +8,7 @@ struct PortfolioPerformanceChart: View {
 
     var privacyMode = false
     var startsWithReturn = false
+    var showsPerformanceBadge = true
 
     @State private var quadrantReturns: [Int: [(date: Date, value: Double)]] = [:]
 
@@ -63,7 +64,8 @@ struct PortfolioPerformanceChart: View {
             privacyMode: privacyMode,
             cashflows: viewModel.cachedCashflows,
             startsWithReturn: startsWithReturn,
-            hasCompleteCashflows: viewModel.cachedHasCompleteCashflows
+            hasCompleteCashflows: viewModel.cachedHasCompleteCashflows,
+            showsPerformanceBadge: showsPerformanceBadge
         )
         .task(id: loadKey) { await loadQuadrantReturns() }
     }

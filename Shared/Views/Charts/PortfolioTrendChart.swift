@@ -53,6 +53,8 @@ struct PortfolioTrendChart: View {
     var cashflows: [PortfolioCashflow]? = nil
     var startsWithReturn = false
     var hasCompleteCashflows = true
+    /// False where the same percentage is already shown next to the chart.
+    var showsPerformanceBadge = true
     /// Moving average divided by the underlying series, at the dates of `history`.
     /// Nil hides the moving-average menu; a missing window means not enough history.
     var movingAverageRatios: [MovingAverageWindow: [(date: Date, value: Double)]]? = nil
@@ -237,6 +239,7 @@ struct PortfolioTrendChart: View {
 
     /// Time-weighted percent for the badge. The line color follows the euro change of the series.
     private var performanceBadge: Double? {
+        guard showsPerformanceBadge else { return nil }
         if cashflows != nil && !hasCompleteCashflows { return nil }
         if let performancePercent { return performancePercent }
         if let cashflows { return PortfolioAnalytics.returnSeries(history, cashflows: cashflows).last?.value }

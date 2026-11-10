@@ -1,4 +1,5 @@
 import SwiftUI
+import Charts
 
 struct iOSQuadrantReportView: View {
     @EnvironmentObject private var viewModel: AppViewModel
@@ -11,14 +12,14 @@ struct iOSQuadrantReportView: View {
         if byAccount {
             return viewModel.bankAccounts.map { account in
                 AllocationGroup(id: "account-\(account.id)", name: account.displayName,
-                    holdings: viewModel.cachedHoldingDetailsByAccount[account.id] ?? [])
+                    holdings: viewModel.cachedHoldingDetailsByAccount[account.id] ?? [], colorID: account.id)
             }.filter { !$0.holdings.isEmpty }.sorted { $0.value > $1.value }
         }
         let details = viewModel.cachedHoldingDetailsByAccount.values.flatMap { $0 }
         var groups = viewModel.quadrants.map { quadrant in
             let isins = Set(viewModel.instruments.filter { $0.quadrantId == quadrant.id }.map(\.isin))
             return AllocationGroup(id: "category-\(quadrant.id)", name: quadrant.name,
-                holdings: details.filter { isins.contains($0.isin) }, quadrant: quadrant)
+                holdings: details.filter { isins.contains($0.isin) }, quadrant: quadrant, colorID: quadrant.id)
         }
         let unassigned = Set(viewModel.instruments.filter { $0.quadrantId == nil }.map(\.isin))
         groups.append(AllocationGroup(id: "unassigned", name: L10n.designUnassignedCategory, holdings: details.filter { unassigned.contains($0.isin) }))
@@ -37,6 +38,9 @@ struct iOSQuadrantReportView: View {
                 ContentUnavailableView(L10n.designNoAllocation, systemImage: "chart.pie")
             }
             let total = groups.reduce(0) { $0 + $1.value }
+            if !groups.isEmpty {
+                Section { allocationChart(total: total) }
+            }
             Section {
                 ForEach(groups) { group in
                     NavigationLink {
@@ -63,7 +67,7 @@ struct iOSQuadrantReportView: View {
                             }
                             if !privacyMode {
                                 ProgressView(value: total > 0 ? group.value / total : 0)
-                                    .tint(AppTheme.portfolio).accessibilityHidden(true)
+                                    .tint(AppTheme.allocationColor(id: group.colorID)).accessibilityHidden(true)
                                 Text(formatCurrency(group.value, currency: "EUR")).font(.subheadline).foregroundStyle(.secondary)
                             }
                         }.padding(.vertical, 8).accessibilityElement(children: .combine)
@@ -86,6 +90,37 @@ struct iOSQuadrantReportView: View {
         }
         .refreshable { await viewModel.startRefreshTask(showCompletionDelay: false).value }
     }
+
+    /// Donut in the same colours as the bars, total in the middle. Proportions are
+    /// sensitive too: privacy mode hides the chart along with the amounts.
+    @ViewBuilder
+    private func allocationChart(total: Double) -> some View {
+        if privacyMode {
+            PrivateValuesPlaceholder()
+        } else {
+            Chart(groups) { group in
+                SectorMark(angle: .value(L10n.generalTotal, group.value), innerRadius: .ratio(0.62), angularInset: 1.5)
+                    .foregroundStyle(AppTheme.allocationColor(id: group.colorID))
+                    .cornerRadius(3)
+            }
+            .chartLegend(.hidden)
+            .chartBackground { _ in
+                VStack(spacing: 2) {
+                    Text(L10n.generalTotal).font(.caption).foregroundStyle(.secondary)
+                    Text(formatCurrency(total, currency: "EUR"))
+                        .font(AppTheme.Typography.value)
+                        .minimumScaleFactor(0.5).lineLimit(1)
+                }
+                // Stay inside the hole (62 % of the chart height).
+                .frame(width: (typeSize.isAccessibilitySize ? 280 : 200) * 0.62 - 16)
+            }
+            .frame(height: typeSize.isAccessibilitySize ? 280 : 200)
+            .padding(.vertical, AppTheme.Spacing.small)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(L10n.generalTotal)
+            .accessibilityValue(formatCurrency(total, currency: "EUR"))
+        }
+    }
 }
 
 private struct AllocationGroup: Identifiable {
@@ -93,6 +128,8 @@ private struct AllocationGroup: Identifiable {
     let name: String
     let holdings: [HoldingDetail]
     var quadrant: Quadrant? = nil
+    /// Stable id for `AppTheme.allocationColor`; nil (grey) for uncategorized.
+    var colorID: Int? = nil
     var value: Double { holdings.compactMap(\.currentValueEUR).reduce(0, +) }
 }
 
@@ -128,17 +165,27 @@ struct iOSAccountsManagementView: View {
 struct iOSCategoriesManagementView: View {
     @EnvironmentObject private var viewModel: AppViewModel
     @State private var showingAdd = false
+    @State private var deletingQuadrant: Quadrant?
     var body: some View {
         List {
-            ForEach(viewModel.quadrants) { quadrant in Text(quadrant.name) }
-                .onDelete { indices in
-                    let ids = indices.map { viewModel.quadrants[$0].id }
-                    Task { for id in ids { await viewModel.deleteQuadrant(id: id) }; await viewModel.recomputeDashboardCache() }
-                }
-                .deleteDisabled(viewModel.demoMode.isDemoModeEnabled)
+            // Same pattern as accounts: swipe, then confirm.
+            ForEach(viewModel.quadrants) { quadrant in
+                Text(quadrant.name)
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        Button(role: .destructive) { deletingQuadrant = quadrant } label: { Label(L10n.generalDelete, systemImage: "trash") }
+                            .disabled(viewModel.demoMode.isDemoModeEnabled)
+                    }
+            }
             Button { showingAdd = true } label: { Label(L10n.quadrantsAddQuadrant, systemImage: "plus") }
                 .disabled(viewModel.demoMode.isDemoModeEnabled)
         }.navigationTitle(L10n.designManageCategories)
             .sheet(isPresented: $showingAdd) { AddQuadrantSheet() }
+            .confirmationDialog(L10n.designDeleteCategoryWarning, isPresented: Binding(get: { deletingQuadrant != nil }, set: { if !$0 { deletingQuadrant = nil } }), titleVisibility: .visible) {
+                if let quadrant = deletingQuadrant {
+                    Button(L10n.generalDelete, role: .destructive) {
+                        Task { await viewModel.deleteQuadrant(id: quadrant.id); await viewModel.recomputeDashboardCache() }
+                    }
+                }
+            }
     }
 }

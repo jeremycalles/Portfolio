@@ -547,3 +547,4 @@
 "lock.actionUnlock" = "Unlock";
 "design.costUnknown" = "Add a purchase price to see average cost and profit or loss";
 "design.positionActionsFooter" = "Close position records a sale of the remaining quantity and keeps the history. Delete with history removes the position and all its transactions.";
+"design.deleteCategoryWarning" = "Delete this category? Its instruments become uncategorized; holdings and history are kept.";

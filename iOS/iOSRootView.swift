@@ -115,7 +115,6 @@ struct iOSDashboardView: View {
                         .buttonStyle(.plain).padding(.horizontal)
                     }
                     performancePanel
-                    GoldOilRatioCard().padding(.horizontal)
                     VStack(alignment: .leading, spacing: 12) {
                         HStack {
                             Text(L10n.designYourHoldings).font(.headline)
@@ -133,13 +132,8 @@ struct iOSDashboardView: View {
                         }
                     }
                     .portfolioCard().padding(.horizontal)
-                    Button { selectedTab = 2 } label: {
-                        HStack {
-                            Label(L10n.designAllocation, systemImage: "chart.pie")
-                            Spacer()
-                            Image(systemName: "chevron.right").foregroundStyle(.secondary)
-                        }.frame(minHeight: 44).portfolioCard()
-                    }.buttonStyle(.plain).padding(.horizontal)
+                    // Secondary indicator: after the holdings. The Allocation tab needs no link card.
+                    GoldOilRatioCard().padding(.horizontal)
                     Label(L10n.designStoredLocally, systemImage: "lock.shield")
                         .font(.caption).foregroundStyle(.secondary).padding(.bottom)
                 }
@@ -177,12 +171,13 @@ struct iOSDashboardView: View {
 
     private var performancePanel: some View {
         VStack(alignment: .leading, spacing: 8) {
+            // No title: the hero already says "Investment return" and the chart's own
+            // control names the mode.
             HStack {
-                Text(L10n.designInvestmentReturn).font(.headline)
                 Spacer()
                 Button { showingChart = true } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
                     .frame(minWidth: 44, minHeight: 44).accessibilityLabel(L10n.designExpandChart)
-            }.padding(.horizontal, 16)
+            }.padding(.horizontal, 16).padding(.bottom, -AppTheme.Spacing.medium)
             if viewModel.cachedPortfolioHistory.isEmpty {
                 ContentUnavailableView {
                     Label(L10n.dashboardNoHistoricalData, systemImage: "chart.xyaxis.line")
@@ -192,7 +187,9 @@ struct iOSDashboardView: View {
                     }.disabled(viewModel.isLoading)
                 }
             } else {
-                portfolioChart.frame(height: privacyMode || viewModel.demoMode.isDemoModeEnabled ? 160 : typeSize.isAccessibilitySize ? 430 : 310)
+                // The hero shows the period return; the inline chart does not repeat it.
+                PortfolioPerformanceChart(privacyMode: privacyMode, startsWithReturn: true, showsPerformanceBadge: false)
+                    .frame(height: privacyMode || viewModel.demoMode.isDemoModeEnabled ? 160 : typeSize.isAccessibilitySize ? 430 : 310)
             }
         }.padding(.vertical, 8).background(AppTheme.surface, in: RoundedRectangle(cornerRadius: 18))
             .padding(.horizontal)

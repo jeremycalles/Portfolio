@@ -15,7 +15,8 @@ struct EnhancedPortfolioHeroCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .top) {
+            // Centered on the 44pt menu so the unit sits on the label's line, chevron trailing.
+            HStack(alignment: .center) {
                 Text(goldMode ? L10n.dashboardPortfolioValueGold : isPartial ? L10n.designKnownValue : L10n.dashboardPortfolioValue)
                     .font(.subheadline).foregroundStyle(.secondary)
                 Spacer()
@@ -24,8 +25,11 @@ struct EnhancedPortfolioHeroCard: View {
                     Button(L10n.designGoldUnits) { goldMode = true }
                         .disabled(viewModel.cachedGoldTotals == nil || viewModel.demoMode.isDemoModeEnabled)
                 } label: {
-                    Label(goldMode ? "oz" : "EUR", systemImage: "chevron.down")
-                        .font(.subheadline).frame(minHeight: 44)
+                    HStack(spacing: AppTheme.Spacing.xSmall) {
+                        Text(goldMode ? "oz" : "EUR")
+                        Image(systemName: "chevron.down").font(.caption.weight(.semibold))
+                    }
+                    .font(.subheadline).frame(minHeight: 44)
                 }
             }
             Text(value)

@@ -56,7 +56,7 @@ struct GoldOilRatioCard: View {
             Text(L10n.goldOilTitle).font(.headline)
             Text(L10n.goldOilSubtitle).font(.caption2).foregroundStyle(.secondary).lineLimit(2)
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(data.history.last.map { String(format: "%.1f", $0.value) } ?? L10n.generalNA)
+                Text(data.history.last.map { $0.value.formatted(.number.precision(.fractionLength(1))) } ?? L10n.generalNA)
                     .font(.title2.weight(.semibold)).monospacedDigit()
                 if let change {
                     Text(formatPercentChange(change))
