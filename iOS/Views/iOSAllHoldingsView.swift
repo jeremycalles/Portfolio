@@ -49,22 +49,35 @@ struct iOSAllHoldingsView: View {
         }
     }
 
+    /// Account filter, gain/loss filter and grouping; sort is separate and always visible.
+    private var activeFilterSummary: String? {
+        var parts: [String] = []
+        if selectedAccountId != -1, let account = viewModel.bankAccounts.first(where: { $0.id == selectedAccountId }) {
+            parts.append(account.displayName)
+        }
+        if filterMode != .all { parts.append(filterMode.displayName) }
+        if groupByAccount { parts.append(L10n.designGroupByAccount) }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
     var body: some View {
         List {
+            // Same period control as Overview, in one compact row.
             Section {
-                Picker(L10n.designPeriod, selection: $viewModel.selectedPeriod) {
-                    ForEach(ReportPeriod.allCases) { Text($0.displayName).tag($0) }
-                }
-                Button { showingFilters = true } label: {
-                    let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout())
-                    layout {
-                        Label(L10n.holdingsFilter, systemImage: "line.3.horizontal.decrease")
-                        if !typeSize.isAccessibilitySize { Spacer() }
-                        Text(filterMode == .all ? sortMode.displayName : filterMode.displayName)
-                            .font(.subheadline).foregroundStyle(Color.secondary)
+                PeriodChips(selectedPeriod: $viewModel.selectedPeriod)
+                    .listRowInsets(EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8))
+                    .listRowBackground(Color.clear)
+            } footer: {
+                if let summary = activeFilterSummary {
+                    HStack(alignment: .firstTextBaseline) {
+                        Label(summary, systemImage: "line.3.horizontal.decrease.circle.fill")
+                        Spacer(minLength: AppTheme.Spacing.small)
+                        Button(L10n.designResetFilters, action: resetFilters).font(.footnote.weight(.semibold))
                     }
+                } else if visibleDetails.count != allDetails.count {
+                    Text(L10n.holdingsShowingCount(visibleDetails.count, allDetails.count))
                 }
-            } footer: { Text(L10n.holdingsShowingCount(visibleDetails.count, allDetails.count)) }
+            }
 
             if allDetails.isEmpty {
                 ContentUnavailableView {
@@ -90,10 +103,22 @@ struct iOSAllHoldingsView: View {
             }
         }
         .listStyle(.insetGrouped)
-        .searchable(text: $searchText, prompt: L10n.holdingsSearchPlaceholder)
+        .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: L10n.holdingsSearchPlaceholder)
         .refreshable { await viewModel.startRefreshTask(showCompletionDelay: false).value }
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
+                Menu {
+                    Picker(L10n.holdingsSort, selection: $sortMode) {
+                        ForEach(HoldingsSortMode.allCases) { Text($0.displayName).tag($0) }
+                    }
+                } label: { Image(systemName: "arrow.up.arrow.down") }
+                .accessibilityLabel(L10n.holdingsSort)
+                .accessibilityValue(sortMode.displayName)
+                Button { showingFilters = true } label: {
+                    Image(systemName: activeFilterSummary == nil ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
+                }
+                .accessibilityLabel(L10n.holdingsFilter)
+                .accessibilityValue(activeFilterSummary ?? "")
                 Menu {
                     NavigationLink(L10n.designClosedPositions) { iOSClosedPositionsView() }
                     NavigationLink(L10n.designManageInstruments) { iOSInstrumentsView().navigationTitle(L10n.navInstruments) }
@@ -115,9 +140,6 @@ struct iOSAllHoldingsView: View {
                     }
                     Picker(L10n.holdingsFilter, selection: $filterMode) {
                         ForEach(HoldingsFilterMode.allCases) { Text($0.displayName).tag($0) }
-                    }
-                    Picker(L10n.holdingsSort, selection: $sortMode) {
-                        ForEach(HoldingsSortMode.allCases) { Text($0.displayName).tag($0) }
                     }
                     Toggle(L10n.designGroupByAccount, isOn: $groupByAccount)
                     Button(L10n.designResetFilters, action: resetFilters)
@@ -151,7 +173,7 @@ struct iOSAllHoldingsView: View {
     }
 
     private func resetFilters() {
-        selectedAccountId = -1; filterMode = .all; sortMode = .valueDescending
+        selectedAccountId = -1; filterMode = .all  // sort is not a filter: keep it
         searchText = ""; groupByAccount = false
     }
 }
