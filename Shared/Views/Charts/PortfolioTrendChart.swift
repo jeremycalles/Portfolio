@@ -720,11 +720,10 @@ struct PortfolioTrendChart: View {
                 Label(
                     L10n.chartMovingAverages,
                     // A chart glyph, not a filter funnel: this adds lines to the chart.
-                    systemImage: "chart.line.flattrend.xyaxis"
+                    systemImage: selectedMovingAverages.isEmpty ? "chart.line.flattrend.xyaxis.circle" : "chart.line.flattrend.xyaxis.circle.fill"
                 )
                 .labelStyle(.titleAndIcon)
                 .font(.caption)
-                .symbolVariant(selectedMovingAverages.isEmpty ? .none : .fill)
             }
         }
         // Cap the height: inside a List row the Menu reported a very tall ideal height,

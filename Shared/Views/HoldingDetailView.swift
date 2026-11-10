@@ -462,8 +462,14 @@ private struct TransactionEditorView: View {
                 note: cleanNote.isEmpty ? nil : cleanNote
             )
         }
-        saveError = viewModel.errorMessage
-        if saveError == nil { dismiss() }
+        // Keep the error inline: left in viewModel.errorMessage it also fires the
+        // root alert, which dismisses this sheet.
+        if let error = viewModel.errorMessage {
+            saveError = error
+            viewModel.dismissError()
+        } else {
+            dismiss()
+        }
     }
 }
 
