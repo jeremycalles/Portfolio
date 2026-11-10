@@ -39,19 +39,19 @@ struct EnhancedPortfolioHeroCard: View {
             if !goldMode {
                 let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16)) : AnyLayout(HStackLayout(alignment: .top, spacing: 20))
                 layout {
-                    metric(L10n.designInvestmentReturn, value: viewModel.cachedPeriodTWR.map { formatPercentChange($0) }, change: viewModel.cachedPeriodTWR)
+                    metric(L10n.designInvestmentReturnShort, value: viewModel.cachedPeriodTWR.map { formatPercentChange($0) }, change: viewModel.cachedPeriodTWR)
                     metric(L10n.designGain, value: viewModel.cachedPeriodGainEUR.map { formatCurrency($0, currency: "EUR") }, change: viewModel.cachedPeriodGainEUR)
                 }
             }
             if let selectedPeriod { PeriodChips(selectedPeriod: selectedPeriod) }
             if let oldest = dates.first {
                 Label {
-                    Text("\(L10n.designOldestQuote): \(AppDateFormatter.displayDate(oldest))")
+                    Text(L10n.designLabelValue(L10n.designOldestQuote, AppDateFormatter.displayDate(oldest)))
                 } icon: { Image(systemName: "clock") }
                 .font(.caption).foregroundStyle(.secondary)
             }
             if let checked = viewModel.getLastRefreshDate() {
-                Text("\(L10n.designLastChecked): \(checked.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(Locale(identifier: LanguageManager.shared.currentLanguage.rawValue))))")
+                Text(L10n.designLabelValue(L10n.designLastChecked, checked.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(Locale(identifier: LanguageManager.shared.currentLanguage.rawValue)))))
                     .font(.caption).foregroundStyle(.secondary)
             }
         }

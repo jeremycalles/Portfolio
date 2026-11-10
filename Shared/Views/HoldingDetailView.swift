@@ -73,7 +73,7 @@ struct HoldingDetailView: View {
                         .minimumScaleFactor(0.6)
                         .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
                     HStack(alignment: .firstTextBaseline) {
-                        Text(L10n.designInvestmentReturn)
+                        Text(L10n.designInvestmentReturnShort)
                             .font(.subheadline).foregroundStyle(.secondary)
                         Spacer(minLength: AppTheme.Spacing.small)
                         Text(hideValues ? L10n.privacyHiddenLong : (positionReturn.map { formatPercentChange($0) } ?? L10n.generalNA))

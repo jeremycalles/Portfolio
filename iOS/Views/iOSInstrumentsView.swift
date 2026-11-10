@@ -65,7 +65,7 @@ struct iOSInstrumentDetailView: View {
         List {
             Section(L10n.designPositionDetails) {
                 LabeledContent(L10n.designIdentifier, value: instrument.isin)
-                LabeledContent(L10n.instrumentsName, value: instrument.name ?? "N/A")
+                LabeledContent(L10n.instrumentsName, value: instrument.name.flatMap { $0.isEmpty ? nil : $0 } ?? L10n.generalNA)
                 if let ticker = instrument.ticker {
                     LabeledContent(L10n.instrumentsTicker, value: ticker)
                 }
@@ -161,6 +161,8 @@ struct iOSInstrumentDetailView: View {
                     } label: {
                         Image(systemName: "clock.arrow.circlepath")
                             .foregroundColor(.accentColor)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
                     }
                     .disabled(viewModel.isLoading || viewModel.demoMode.isDemoModeEnabled)
                     .accessibilityLabel(L10n.designDownloadHistory)
@@ -170,6 +172,8 @@ struct iOSInstrumentDetailView: View {
                     } label: {
                         Image(systemName: "plus.circle.fill")
                             .foregroundColor(.accentColor)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
                     }.disabled(viewModel.demoMode.isDemoModeEnabled)
                         .accessibilityLabel(L10n.actionAddPrice)
                 }

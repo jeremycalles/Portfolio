@@ -176,7 +176,7 @@ struct iOSCategoriesManagementView: View {
                             .disabled(viewModel.demoMode.isDemoModeEnabled)
                     }
             }
-            Button { showingAdd = true } label: { Label(L10n.quadrantsAddQuadrant, systemImage: "plus") }
+            Button { showingAdd = true } label: { Label(L10n.designAddCategory, systemImage: "plus") }
                 .disabled(viewModel.demoMode.isDemoModeEnabled)
         }.navigationTitle(L10n.designManageCategories)
             .sheet(isPresented: $showingAdd) { AddQuadrantSheet() }

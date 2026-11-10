@@ -20,19 +20,22 @@ struct iOSRootView: View {
             NavigationStack {
                 iOSAllHoldingsView(privacyMode: privacyMode)
                     .navigationTitle(L10n.navHoldings)
+                    .navigationBarTitleDisplayMode(.inline)
                     .portfolioPrivacyToolbar()
             }
             .tabItem { Label(L10n.navHoldings, systemImage: "wallet.bifold") }.tag(1)
             NavigationStack {
                 iOSQuadrantReportView(privacyMode: privacyMode)
                     .navigationTitle(L10n.designAllocation)
+                    .navigationBarTitleDisplayMode(.inline)
                     .portfolioPrivacyToolbar()
             }
             .tabItem { Label(L10n.designAllocation, systemImage: "chart.pie") }.tag(2)
             NavigationStack {
+                // Settings has its own privacy toggle: no toolbar button here.
                 iOSSettingsView(privacyMode: $privacyMode)
                     .navigationTitle(L10n.settingsTitle)
-                    .portfolioPrivacyToolbar()
+                    .navigationBarTitleDisplayMode(.inline)
             }
             .tabItem { Label(L10n.navSettings, systemImage: "gearshape") }.tag(3)
         }
@@ -66,7 +69,8 @@ private struct IOSPrivacyToolbar: ViewModifier {
                     Image(systemName: privacyMode ? "eye.slash" : "eye")
                 }
                 .accessibilityLabel(privacyMode ? L10n.designShowValues : L10n.designHideValues)
-                .accessibilityValue(privacyMode ? L10n.designValuesHidden : L10n.designShowValues)
+                // Label is the action; value is the current state.
+                .accessibilityValue(privacyMode ? L10n.designValuesHidden : L10n.designValuesVisible)
             }
         }
     }

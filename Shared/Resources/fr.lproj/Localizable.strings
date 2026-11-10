@@ -111,14 +111,14 @@
 "period.2years" = "2 Ans";
 "period.5years" = "5 Ans";
 "period.all" = "Tout";
-"period.yearToDate" = "1er Janvier";
+"period.yearToDate" = "1er janvier";
 "period.short.1day" = "1J";
 "period.short.1week" = "1S";
 "period.short.1month" = "1M";
 "period.short.3months" = "3M";
 "period.short.6months" = "6M";
 "period.short.1year" = "1A";
-"period.short.yearToDate" = "YTD";
+"period.short.yearToDate" = "1er janv.";
 "period.short.all" = "Tout";
 
 // MARK: - Instruments
@@ -548,3 +548,7 @@
 "design.costUnknown" = "Ajoutez un prix d’achat pour voir le coût moyen et les plus ou moins-values";
 "design.positionActionsFooter" = "Clôturer la position enregistre la vente de la quantité restante et conserve l’historique. Supprimer avec l’historique efface la position et toutes ses opérations.";
 "design.deleteCategoryWarning" = "Supprimer cette catégorie ? Ses instruments deviennent non classés ; les positions et l’historique sont conservés.";
+"design.labelValue" = "%1$@ : %2$@";
+"design.investmentReturnShort" = "Rendement";
+"design.addCategory" = "Ajouter une catégorie";
+"design.valuesVisible" = "Les données financières sont visibles";

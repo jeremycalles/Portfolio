@@ -14,6 +14,9 @@ struct AddHoldingSheet: View {
     @State private var showingAccount = false
     @State private var showingInstrument = false
     @State private var knownAccountIDs: Set<Int> = []
+    /// Shown inline. Kept out of `viewModel.errorMessage`, which drives the root alert:
+    /// that alert also dismissed this sheet and lost the form.
+    @State private var saveError: String?
 
     private var existingQuantity: Double {
         viewModel.holdings.first { $0.accountId == selectedAccountId && $0.isin == selectedIsin }?.quantity ?? 0
@@ -86,7 +89,7 @@ struct AddHoldingSheet: View {
                         if (!quantityText.isEmpty && quantity.map { $0.isFinite && $0 > 0 } != true) || !priceValid {
                             Text(L10n.designInvalidNumber).font(.caption).foregroundStyle(.red)
                         }
-                        if let error = viewModel.errorMessage { Text(error).foregroundStyle(.red) }
+                        if let saveError { Text(saveError).foregroundStyle(.red) }
                     }
                 }
             }
@@ -126,6 +129,7 @@ struct AddHoldingSheet: View {
         isSaving = true
         defer { isSaving = false }
         viewModel.dismissError()
+        saveError = nil
         if correctBalance {
             await viewModel.recordAdjustment(accountId: account, isin: isin, quantityDelta: quantity - existingQuantity,
                 date: AppDateFormatter.todayString, unitPrice: parseDecimal(priceText), note: nil)
@@ -133,7 +137,12 @@ struct AddHoldingSheet: View {
             await viewModel.addHolding(accountId: account, isin: isin, quantity: quantity,
                 purchaseDate: AppDateFormatter.yearMonthDay.string(from: date), purchasePrice: parseDecimal(priceText))
         }
-        if viewModel.errorMessage == nil { dismiss() }
+        if let error = viewModel.errorMessage {
+            saveError = error
+            viewModel.dismissError()
+        } else {
+            dismiss()
+        }
     }
 }
 

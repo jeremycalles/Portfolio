@@ -46,14 +46,14 @@
 "nav.quadrants" = "Quadrants";
 "nav.bankAccounts" = "Bank Accounts";
 "nav.holdings" = "Holdings";
-"nav.priceHistory" = "Price History";
+"nav.priceHistory" = "Price history";
 "nav.priceGraph" = "Price Graph";
 
 // MARK: - Dashboard
 "dashboard.portfolioSummary" = "Portfolio Summary";
 "dashboard.heroGoldHint" = "Switches between euros and gold ounces.";
-"dashboard.portfolioTrend" = "Portfolio Trend";
-"dashboard.portfolioValue" = "Portfolio Value";
+"dashboard.portfolioTrend" = "Portfolio trend";
+"dashboard.portfolioValue" = "Portfolio value";
 "dashboard.portfolioValueGold" = "Portfolio Value (Gold)";
 "dashboard.quadrantAllocation" = "Quadrant Allocation";
 "dashboard.accountAllocation" = "Account Allocation";
@@ -125,7 +125,7 @@
 "instruments.title" = "Instruments";
 "instruments.quadrants" = "Quadrants";
 "instruments.addInstrument" = "Add Instrument";
-"instruments.editInstrument" = "Edit Instrument";
+"instruments.editInstrument" = "Edit instrument";
 "instruments.name" = "Name";
 "instruments.isin" = "ISIN";
 "instruments.ticker" = "Ticker";
@@ -137,7 +137,7 @@
 "instruments.assignToQuadrant" = "Assign to Quadrant";
 "instruments.deleteInstrument" = "Delete Instrument";
 "instruments.noQuadrantsAvailable" = "No quadrants available";
-"instruments.priceDetails" = "Price Details";
+"instruments.priceDetails" = "Price details";
 "instruments.currentPrice" = "Price";
 "instruments.validateTicker" = "Validate ticker";
 "instruments.currency" = "Currency";
@@ -145,17 +145,17 @@
 
 // MARK: - Accounts
 "accounts.title" = "Accounts";
-"accounts.addAccount" = "Add Account";
+"accounts.addAccount" = "Add account";
 "accounts.editAccount" = "Edit Account";
-"accounts.bankName" = "Bank Name";
-"accounts.accountName" = "Account Name";
+"accounts.bankName" = "Bank name";
+"accounts.accountName" = "Account name";
 "accounts.holdings" = "Holdings";
 "accounts.noAccounts" = "No accounts";
 "accounts.otherAccounts" = "Other Accounts";
 "accounts.noBankAccounts" = "No bank accounts configured";
 "accounts.addBankAccountFirst" = "Add a bank account first to start tracking holdings";
 "accounts.addInstrumentFirst" = "Add an Instrument first to add holdings.";
-"accounts.selectAccount" = "Select Account";
+"accounts.selectAccount" = "Select account";
 "accounts.selectAnAccount" = "Select an account";
 "accounts.holdingsCount" = "%d holdings";
 "accounts.bankAccountsCount" = "Bank Accounts (%d)";
@@ -166,9 +166,9 @@
 "accounts.acrossAllAccounts" = "across all accounts";
 
 // MARK: - Holdings
-"holdings.addHolding" = "Add Holding";
+"holdings.addHolding" = "Add holding";
 "holdings.editHolding" = "Edit Position";
-"holdings.selectInstrument" = "Select Instrument";
+"holdings.selectInstrument" = "Select instrument";
 "holdings.selectAnInstrument" = "Select an instrument to view price history";
 "holdings.selectAnInstrumentGraph" = "Select an instrument to view price graph";
 "holdings.quantity" = "Quantity";
@@ -201,7 +201,7 @@
 "holdings.adjustFilters" = "Adjust search, filters, or account selection.";
 "holdings.weightValue" = "%@ of portfolio";
 "holdings.transactions" = "Transactions";
-"holdings.addTransaction" = "Add Transaction";
+"holdings.addTransaction" = "Add transaction";
 "holdings.buy" = "Buy";
 "holdings.sell" = "Sell";
 "holdings.adjustment" = "Adjustment";
@@ -209,15 +209,15 @@
 "holdings.unitPrice" = "Unit Price";
 "holdings.fees" = "Fees";
 "holdings.note" = "Note";
-"holdings.averageCost" = "Average Cost";
+"holdings.averageCost" = "Average cost";
 "holdings.unrealizedPnL" = "Unrealized P&L";
 "holdings.realizedPnL" = "Realized P&L";
-"holdings.closePosition" = "Close Position";
+"holdings.closePosition" = "Close position";
 "holdings.closeConfirmation" = "Close this position while keeping its transaction history?";
 "holdings.adjustmentDirection" = "Adjustment direction";
 "holdings.increase" = "Increase";
 "holdings.decrease" = "Decrease";
-"holdings.deleteWithHistory" = "Delete with History";
+"holdings.deleteWithHistory" = "Delete with history";
 "holdings.deleteHistoryConfirmation" = "This permanently deletes the position and every transaction.";
 "holdings.noTransactions" = "No transactions recorded";
 "ledger.invalidQuantity" = "Enter a quantity greater than zero.";
@@ -227,10 +227,10 @@
 
 // MARK: - Quadrants
 "quadrants.addQuadrant" = "Add Quadrant";
-"quadrants.name" = "Quadrant Name";
-"quadrants.quadrantDetails" = "Quadrant Details";
+"quadrants.name" = "Quadrant name";
+"quadrants.quadrantDetails" = "Quadrant details";
 "quadrants.quadrantDetailsHint" = "Examples: 'Growth Stocks', 'Bonds', 'Real Estate', 'Gold'";
-"quadrants.quadrantAssignment" = "Quadrant Assignment";
+"quadrants.quadrantAssignment" = "Quadrant assignment";
 "quadrants.quadrantAssignmentHint" = "Quadrants help organize your portfolio into categories for reporting";
 "quadrants.quadrantsCount" = "Quadrants (%d)";
 "quadrants.categorizeHint" = "Quadrants categorize instruments for portfolio analysis. Assign via Instruments tab.";
@@ -258,18 +258,18 @@
 // MARK: - Settings
 "settings.title" = "Settings";
 "settings.display" = "Display";
-"settings.demoMode" = "Demo Mode";
+"settings.demoMode" = "Demo mode";
 "settings.demoModeDescription" = "Anonymize portfolio values with randomized quantities for presentations";
-"settings.demoModeEnable" = "Enable Demo Mode";
+"settings.demoModeEnable" = "Enable demo mode";
 "settings.demoModeActive" = "Demo mode active - values are randomized";
 "settings.demoModeRandomize" = "Randomize";
 "settings.language" = "Language";
 "settings.languageDescription" = "Select the app language";
 "settings.english" = "English";
 "settings.french" = "French";
-"settings.dataManagement" = "Data Management";
+"settings.dataManagement" = "Data management";
 "settings.updatePrices" = "Update Prices";
-"settings.backfillData" = "Backfill Historical Data";
+"settings.backfillData" = "Backfill historical data";
 "settings.about" = "About";
 "settings.version" = "Version";
 "settings.general" = "General";
@@ -284,8 +284,8 @@
 "settings.exportDatabase" = "Export Database";
 "settings.databaseImportExport" = "Database Import/Export";
 "settings.openInFinder" = "Open in Finder";
-"settings.privacyMode" = "Privacy Mode";
-"settings.backgroundRefresh" = "Background Refresh";
+"settings.privacyMode" = "Privacy mode";
+"settings.backgroundRefresh" = "Background refresh";
 "settings.backgroundRefreshInterval" = "Every 3 hours";
 "settings.lastRefresh" = "Last refresh";
 "settings.nextRefresh" = "Next refresh";
@@ -294,7 +294,7 @@
 "settings.backgroundRefreshAvailable" = "Available";
 "settings.backgroundRefreshDenied" = "Off in Settings";
 "settings.backgroundRefreshRestricted" = "Restricted";
-"settings.backgroundUpdates" = "Background Updates";
+"settings.backgroundUpdates" = "Background updates";
 "settings.backgroundUpdatesDescription" = "Prices are automatically updated in the background when the app is not in use. Long-press to view logs.";
 "settings.backgroundRefreshLowPower" = "Paused (Low Power Mode)";
 "settings.backgroundLastRun" = "Last background run";
@@ -320,11 +320,11 @@
 "settings.openLogsFolder" = "Open Logs Folder";
 "settings.noLogsAvailable" = "No logs available";
 "settings.logsDescription" = "Logs will appear here after the first background refresh occurs.";
-"settings.backgroundRefreshLogs" = "Background Refresh Logs";
-"settings.accountDetails" = "Account Details";
+"settings.backgroundRefreshLogs" = "Background refresh logs";
+"settings.accountDetails" = "Account details";
 "settings.accountDetailsHint" = "Example: Bank = 'Interactive Brokers', Account = 'Brokerage' or 'Retirement'";
 "settings.updatePricesDescription" = "Update prices and backfill historical data";
-"settings.storageLogs" = "Storage Logs";
+"settings.storageLogs" = "Storage logs";
 "settings.storageLogsDescription" = "Logs for database connection and backup events.";
 "settings.databaseStoredLocally" = "Stored locally";
 "settings.backupToICloudNow" = "Backup to iCloud now";
@@ -359,7 +359,7 @@
 
 // MARK: - Actions
 "action.updatePrices" = "Update Prices";
-"action.updateAllPrices" = "Update All Prices";
+"action.updateAllPrices" = "Update all prices";
 "action.backfill1Year" = "Backfill 1 Year (Monthly)";
 "action.backfill2Years" = "Backfill 2 Years (Monthly)";
 "action.backfill5Years" = "Backfill 5 Years (Monthly)";
@@ -367,8 +367,8 @@
 "action.backfillHistorical1Year" = "Backfill Historical (1 Year)";
 "action.backfillHistorical2Years" = "Backfill Historical (2 Years)";
 "action.backfillHistorical5Years" = "Backfill Historical (5 Years)";
-"action.addPrice" = "Add Price";
-"action.editPrice" = "Edit Price";
+"action.addPrice" = "Add price";
+"action.editPrice" = "Edit price";
 
 // MARK: - Chart
 "chart.noGoldPriceData" = "No gold price data";
@@ -411,9 +411,9 @@
 "tooltip.delete" = "Delete";
 
 // MARK: - Refresh Result
-"refresh.success" = "Prices Updated";
-"refresh.partial" = "Partial Update";
-"refresh.failed" = "Refresh Failed";
+"refresh.success" = "Prices updated";
+"refresh.partial" = "Partial update";
+"refresh.failed" = "Refresh failed";
 "refresh.successDetail" = "All %d instruments updated successfully";
 "refresh.resultDetail" = "%d of %d instruments updated";
 "refresh.failedInstruments" = "Failed instruments:";
@@ -548,3 +548,7 @@
 "design.costUnknown" = "Add a purchase price to see average cost and profit or loss";
 "design.positionActionsFooter" = "Close position records a sale of the remaining quantity and keeps the history. Delete with history removes the position and all its transactions.";
 "design.deleteCategoryWarning" = "Delete this category? Its instruments become uncategorized; holdings and history are kept.";
+"design.labelValue" = "%1$@: %2$@";
+"design.investmentReturnShort" = "Investment return";
+"design.addCategory" = "Add category";
+"design.valuesVisible" = "Financial values are visible";

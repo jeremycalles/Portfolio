@@ -673,6 +673,11 @@ extension L10n {
 
 extension L10n {
     static var designChoose: String { manager.localized("design.choose") }
+    static var designInvestmentReturnShort: String { manager.localized("design.investmentReturnShort") }
+    static var designAddCategory: String { manager.localized("design.addCategory") }
+    static var designValuesVisible: String { manager.localized("design.valuesVisible") }
+    /// "Label: value", with the space French puts before a colon.
+    static func designLabelValue(_ label: String, _ value: String) -> String { String(format: manager.localized("design.labelValue"), label, value) }
     static var designDeleteCategoryWarning: String { manager.localized("design.deleteCategoryWarning") }
     static var designCostUnknown: String { manager.localized("design.costUnknown") }
     static var designPositionActionsFooter: String { manager.localized("design.positionActionsFooter") }

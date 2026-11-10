@@ -357,7 +357,7 @@ struct PortfolioTrendChart: View {
             if !compact {
                 Picker(L10n.dashboardViewMode, selection: $displayMode) {
                     ForEach(PortfolioChartDisplayMode.allCases) { mode in
-                        Text(mode == .value ? L10n.chartValueView : (cashflows == nil ? L10n.designValueChange : L10n.designInvestmentReturn)).tag(mode)
+                        Text(mode == .value ? L10n.chartValueView : (cashflows == nil ? L10n.designValueChange : L10n.designInvestmentReturnShort)).tag(mode)
                     }
                 }
                 .pickerStyle(.segmented)

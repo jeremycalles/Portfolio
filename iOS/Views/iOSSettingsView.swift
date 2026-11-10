@@ -27,6 +27,8 @@ struct iOSSettingsView: View {
                 Button { showingLanguage = true } label: {
                     LabeledContent(L10n.settingsLanguage, value: languageManager.currentLanguage.displayName)
                 }.foregroundStyle(.primary)
+            }
+            Section(L10n.settingsDemoMode) {
                 Toggle(isOn: $demoMode.isDemoModeEnabled) {
                     Label(L10n.settingsDemoModeEnable, systemImage: "theatermasks")
                 }
@@ -253,7 +255,7 @@ struct AddQuadrantSheet: View {
                 }
             }
             .interactiveDismissDisabled(isSaving)
-            .navigationTitle(L10n.quadrantsAddQuadrant)
+            .navigationTitle(L10n.designAddCategory)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

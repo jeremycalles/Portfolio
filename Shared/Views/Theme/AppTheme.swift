@@ -149,17 +149,27 @@ struct PrivateValuesPlaceholder: View {
 
 struct PrivacyProtectedEditor<Content: View>: View {
     @AppStorage("privacyMode") private var privacyMode = false
+    /// Set when this editor turned privacy off; it is turned back on when the editor closes.
+    @State private var revealedForEditing = false
     @ViewBuilder var content: () -> Content
     var body: some View {
-        if privacyMode {
-            VStack {
-                PrivateValuesPlaceholder()
-                Button(L10n.designShowToEdit) { privacyMode = false }
+        Group {
+            if privacyMode {
+                VStack {
+                    PrivateValuesPlaceholder()
+                    Button(L10n.designShowToEdit) {
+                        revealedForEditing = true
+                        privacyMode = false
+                    }
                     .buttonStyle(.borderedProminent)
+                }
+                .padding()
+            } else {
+                content()
             }
-            .padding()
-        } else {
-            content()
+        }
+        .onDisappear {
+            if revealedForEditing { privacyMode = true }
         }
     }
 }
