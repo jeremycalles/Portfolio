@@ -108,6 +108,15 @@ enum AppTheme {
         return change >= 0 ? gainText : lossText
     }
 
+    /// Buy/sell markers: neutral on iOS (a buy is not a gain); macOS keeps gain/loss.
+    static func transactionColor(isBuy: Bool) -> Color {
+        #if os(iOS)
+        .secondary
+        #else
+        isBuy ? gain : loss
+        #endif
+    }
+
     /// Arrow for a change; nil when unchanged.
     static func changeSymbol(_ change: Double) -> String? {
         if isUnchanged(change) { return nil }
@@ -169,7 +178,9 @@ struct PrivacyProtectedEditor<Content: View>: View {
             }
         }
         .onDisappear {
+            #if os(iOS)
             if revealedForEditing { privacyMode = true }
+            #endif
         }
     }
 }

@@ -43,6 +43,13 @@ struct HoldingDetailView: View {
         viewModel.cachedHoldingDetailsByAccount[accountId]?.first { $0.isin == isin }?.currentValueEUR
     }
 
+    /// iOS replaces the three N/A cost rows with one actionable row; macOS keeps them.
+    #if os(iOS)
+    private static let collapsesUnknownCost = true
+    #else
+    private static let collapsesUnknownCost = false
+    #endif
+
     private var positionReturn: Double? { viewModel.cachedPositionTWR["\(accountId)-\(isin)"] }
 
     /// Oldest acquisition without a price: editing it is what unlocks cost and P&L.
@@ -64,6 +71,7 @@ struct HoldingDetailView: View {
             }
 
             Section {
+                #if os(iOS)
                 // Value and return are what this screen is for: make them the most prominent.
                 VStack(alignment: .leading, spacing: AppTheme.Spacing.small) {
                     Text(L10n.designCurrentValue)
@@ -83,6 +91,10 @@ struct HoldingDetailView: View {
                 }
                 .padding(.vertical, AppTheme.Spacing.xSmall)
                 .accessibilityElement(children: .combine)
+                #else
+                metricRow(L10n.designCurrentValue, value: currentValue.map { formatCurrency($0, currency: "EUR") })
+                metricRow(L10n.designInvestmentReturn, value: positionReturn.map { formatPercentChange($0) })
+                #endif
                 PeriodChips(selectedPeriod: $viewModel.selectedPeriod)
             }
             Section {
@@ -109,19 +121,19 @@ struct HoldingDetailView: View {
 
             Section {
                 metricRow(L10n.holdingsQuantity, value: formatQuantity(ledger.quantity))
-                if hasKnownCosts {
+                if hasKnownCosts || !Self.collapsesUnknownCost {
                     metricRow(
                         L10n.holdingsAverageCost,
-                        value: ledger.averageCost.map { formatCurrency($0, currency: instrument?.currency ?? "EUR") }
+                        value: hasKnownCosts ? ledger.averageCost.map { formatCurrency($0, currency: instrument?.currency ?? "EUR") } : nil
                     )
                     metricRow(
                         L10n.holdingsUnrealizedPnL,
-                        value: ledger.unrealizedProfitLoss(currentUnitPrice: latestPrice?.value)
-                            .map { formatCurrency($0, currency: instrument?.currency ?? "EUR") }
+                        value: hasKnownCosts ? ledger.unrealizedProfitLoss(currentUnitPrice: latestPrice?.value)
+                            .map { formatCurrency($0, currency: instrument?.currency ?? "EUR") } : nil
                     )
                     metricRow(
                         L10n.holdingsRealizedPnL,
-                        value: hasKnownProceeds ? formatCurrency(ledger.realizedProfitLoss, currency: instrument?.currency ?? "EUR") : nil
+                        value: hasKnownCosts && hasKnownProceeds ? formatCurrency(ledger.realizedProfitLoss, currency: instrument?.currency ?? "EUR") : nil
                     )
                 } else if let missing = transactionMissingCost {
                     // Missing purchase prices are common: one actionable row instead of three "N/A".
@@ -167,6 +179,7 @@ struct HoldingDetailView: View {
                 }
             }
 
+            #if os(iOS)
             Section {
                 // Closing keeps the history, so it is not styled as destructive (it still confirms).
                 Button(L10n.holdingsClosePosition) {
@@ -178,6 +191,16 @@ struct HoldingDetailView: View {
             } footer: {
                 Text(L10n.designPositionActionsFooter)
             }
+            #else
+            Section {
+                Button(L10n.holdingsClosePosition, role: .destructive) {
+                    showingCloseConfirmation = true
+                }.disabled(hideValues || ledger.quantity <= 0)
+                Button(L10n.holdingsDeleteWithHistory, role: .destructive) {
+                    showingDeleteHistoryConfirmation = true
+                }.disabled(hideValues)
+            }
+            #endif
         }
         .navigationTitle(instrument?.displayName ?? isin)
         #if os(iOS)
@@ -257,8 +280,8 @@ struct HoldingDetailView: View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout())
         return layout {
             Image(systemName: transaction.quantityDelta >= 0 ? "arrow.down.left.circle.fill" : "arrow.up.right.circle.fill")
-                // Icon direction tells buy from sell; a buy is not a gain, so stay neutral.
-                .foregroundStyle(.secondary)
+                // Icon direction tells buy from sell; a buy is not a gain, so stay neutral (iOS).
+                .foregroundStyle(AppTheme.transactionColor(isBuy: transaction.quantityDelta >= 0))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text(transaction.kind.localizedName)
@@ -464,12 +487,17 @@ private struct TransactionEditorView: View {
         }
         // Keep the error inline: left in viewModel.errorMessage it also fires the
         // root alert, which dismisses this sheet.
+        #if os(iOS)
         if let error = viewModel.errorMessage {
             saveError = error
             viewModel.dismissError()
         } else {
             dismiss()
         }
+        #else
+        saveError = viewModel.errorMessage
+        if saveError == nil { dismiss() }
+        #endif
     }
 }
 

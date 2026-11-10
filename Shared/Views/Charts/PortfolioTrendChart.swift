@@ -504,8 +504,8 @@ struct PortfolioTrendChart: View {
                         )
                         .symbol(event.kind == .sell ? .triangle : .circle)
                         .symbolSize(28)
-                        // Shape tells buy from sell; a buy is not a gain, so no gain/loss color.
-                        .foregroundStyle(Color.primary)
+                        // Shape tells buy from sell; a buy is not a gain, so no gain/loss color (iOS).
+                        .foregroundStyle(transactionMarkerColor(event.kind))
                     }
                 }
                 if interactive, let point = scrubbedPoint {
@@ -683,6 +683,14 @@ struct PortfolioTrendChart: View {
         }
     }
 
+    private func transactionMarkerColor(_ kind: HoldingTransactionKind) -> Color {
+        #if os(iOS)
+        Color.primary
+        #else
+        kind == .sell ? AppTheme.loss : AppTheme.gain
+        #endif
+    }
+
     private var movingAverageMenu: some View {
         Menu {
             ForEach(MovingAverageWindow.allCases) { window in
@@ -717,6 +725,7 @@ struct PortfolioTrendChart: View {
             if isDownloadingHistory {
                 ProgressView().controlSize(.small)
             } else {
+                #if os(iOS)
                 Label(
                     L10n.chartMovingAverages,
                     // A chart glyph, not a filter funnel: this adds lines to the chart.
@@ -724,6 +733,13 @@ struct PortfolioTrendChart: View {
                 )
                 .labelStyle(.titleAndIcon)
                 .font(.caption)
+                #else
+                Label(
+                    L10n.chartMovingAverages,
+                    systemImage: selectedMovingAverages.isEmpty ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill"
+                )
+                .font(.caption)
+                #endif
             }
         }
         // Cap the height: inside a List row the Menu reported a very tall ideal height,

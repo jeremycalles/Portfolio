@@ -29,6 +29,13 @@ struct AddHoldingSheet: View {
         selectedAccountId != nil && selectedIsin != nil && quantity.map { $0.isFinite && $0 > 0 } == true && priceValid
     }
     private var currency: String { viewModel.instruments.first { $0.isin == selectedIsin }?.currency ?? "EUR" }
+    private var showsInstrumentPicker: Bool {
+        #if os(iOS)
+        !viewModel.instruments.isEmpty
+        #else
+        true
+        #endif
+    }
     /// macOS has no "Create an account" row here, so it keeps the picker even when empty.
     private var showsAccountPicker: Bool {
         #if os(iOS)
@@ -46,8 +53,8 @@ struct AddHoldingSheet: View {
                         Text(L10n.designDemoEditHint)
                     } else {
                         Section(L10n.holdingsInstrument) {
-                            // Nothing to choose yet: offer only the way to add one.
-                            if !viewModel.instruments.isEmpty {
+                            // Nothing to choose yet: offer only the way to add one (iOS).
+                            if showsInstrumentPicker {
                                 Picker(L10n.holdingsSelectInstrument, selection: $selectedIsin) {
                                     Text(L10n.designChoose).tag(nil as String?)
                                     ForEach(viewModel.instruments) { Text($0.displayName).tag(Optional($0.isin)) }
@@ -89,7 +96,11 @@ struct AddHoldingSheet: View {
                         if (!quantityText.isEmpty && quantity.map { $0.isFinite && $0 > 0 } != true) || !priceValid {
                             Text(L10n.designInvalidNumber).font(.caption).foregroundStyle(.red)
                         }
+                        #if os(iOS)
                         if let saveError { Text(saveError).foregroundStyle(.red) }
+                        #else
+                        if let error = viewModel.errorMessage { Text(error).foregroundStyle(.red) }
+                        #endif
                     }
                 }
             }
@@ -137,12 +148,16 @@ struct AddHoldingSheet: View {
             await viewModel.addHolding(accountId: account, isin: isin, quantity: quantity,
                 purchaseDate: AppDateFormatter.yearMonthDay.string(from: date), purchasePrice: parseDecimal(priceText))
         }
+        #if os(iOS)
         if let error = viewModel.errorMessage {
             saveError = error
             viewModel.dismissError()
         } else {
             dismiss()
         }
+        #else
+        if viewModel.errorMessage == nil { dismiss() }
+        #endif
     }
 }
 

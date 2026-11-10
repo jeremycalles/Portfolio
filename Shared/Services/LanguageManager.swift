@@ -72,6 +72,12 @@ class LanguageManager: ObservableObject {
     
     /// Get localized string for the current language
     func localized(_ key: String) -> String {
+        #if os(macOS)
+        // iOS-only copy changes (sentence case, shorter French) keep the previous macOS text.
+        let macKey = key + ".macos"
+        let macValue = bundle.localizedString(forKey: macKey, value: nil, table: nil)
+        if macValue != macKey { return macValue }
+        #endif
         return bundle.localizedString(forKey: key, value: nil, table: nil)
     }
 }
