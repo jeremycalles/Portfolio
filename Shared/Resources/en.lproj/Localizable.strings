@@ -321,7 +321,7 @@
 "settings.logsDescription" = "Logs will appear here after the first background refresh occurs.";
 "settings.backgroundRefreshLogs" = "Background Refresh Logs";
 "settings.accountDetails" = "Account Details";
-"settings.accountDetailsHint" = "Example: Bank = 'Degiro', Account = 'CTO' or 'PEA'";
+"settings.accountDetailsHint" = "Example: Bank = 'Interactive Brokers', Account = 'Brokerage' or 'Retirement'";
 "settings.updatePricesDescription" = "Update prices and backfill historical data";
 "settings.storageLogs" = "Storage Logs";
 "settings.storageLogsDescription" = "Logs for database connection and backup events.";
@@ -427,6 +427,7 @@
 "design.overview" = "Overview";
 "design.allocation" = "Allocation";
 "design.categories" = "Categories";
+"design.category" = "Category";
 "design.valuesHidden" = "Financial values are hidden";
 "design.showToEdit" = "Show values to edit";
 "design.hideValues" = "Hide financial values";
@@ -446,7 +447,7 @@
 "design.compare" = "Compare";
 "design.expandChart" = "Expand chart";
 "design.period" = "Period";
-"design.pricesAsOf" = "Prices dated";
+"design.priceAsOf" = "Price dated";
 "design.lastChecked" = "Last checked";
 "design.unavailablePrices" = "Some holdings have no available price or EUR conversion. They are excluded from the total.";
 "design.reviewPrices" = "Review missing prices";

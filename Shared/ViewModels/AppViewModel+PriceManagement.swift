@@ -104,16 +104,19 @@ extension AppViewModel {
             ? await marketData.takeLastFetchError()
             : nil
         
-        // Store refresh result for banner display (with per-instrument debug log when there are failures)
-        refreshResult = RefreshResult(
-            successCount: successCount,
-            failureCount: failedNames.count,
-            totalCount: total,
-            failedInstruments: failedNames,
-            timestamp: Date(),
-            lastError: diagnosticError,
-            debugLogLines: failedReasons
-        )
+        // Store refresh result for banner display (with per-instrument debug log when there are failures).
+        // Nothing to refresh (empty database): no banner, "All 0 instruments updated" is noise.
+        if total > 0 {
+            refreshResult = RefreshResult(
+                successCount: successCount,
+                failureCount: failedNames.count,
+                totalCount: total,
+                failedInstruments: failedNames,
+                timestamp: Date(),
+                lastError: diagnosticError,
+                debugLogLines: failedReasons
+            )
+        }
         
         // Align with Settings "Last refresh" (same key as iOS BackgroundTaskManager)
         UserDefaults.standard.set(Date(), forKey: "lastBackgroundRefresh")

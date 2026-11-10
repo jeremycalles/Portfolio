@@ -26,6 +26,14 @@ struct AddHoldingSheet: View {
         selectedAccountId != nil && selectedIsin != nil && quantity.map { $0.isFinite && $0 > 0 } == true && priceValid
     }
     private var currency: String { viewModel.instruments.first { $0.isin == selectedIsin }?.currency ?? "EUR" }
+    /// macOS has no "Create an account" row here, so it keeps the picker even when empty.
+    private var showsAccountPicker: Bool {
+        #if os(iOS)
+        !viewModel.bankAccounts.isEmpty
+        #else
+        true
+        #endif
+    }
 
     var body: some View {
         NavigationStack {
@@ -35,16 +43,21 @@ struct AddHoldingSheet: View {
                         Text(L10n.designDemoEditHint)
                     } else {
                         Section(L10n.holdingsInstrument) {
-                            Picker(L10n.holdingsSelectInstrument, selection: $selectedIsin) {
-                                Text(L10n.designChoose).tag(nil as String?)
-                                ForEach(viewModel.instruments) { Text($0.displayName).tag(Optional($0.isin)) }
+                            // Nothing to choose yet: offer only the way to add one.
+                            if !viewModel.instruments.isEmpty {
+                                Picker(L10n.holdingsSelectInstrument, selection: $selectedIsin) {
+                                    Text(L10n.designChoose).tag(nil as String?)
+                                    ForEach(viewModel.instruments) { Text($0.displayName).tag(Optional($0.isin)) }
+                                }
                             }
                             Button(L10n.designNewInstrument) { showingInstrument = true }
                         }
                         Section(L10n.accountsTitle) {
-                            Picker(L10n.accountsSelectAccount, selection: $selectedAccountId) {
-                                Text(L10n.designChoose).tag(nil as Int?)
-                                ForEach(viewModel.bankAccounts) { Text($0.displayName).tag(Optional($0.id)) }
+                            if showsAccountPicker {
+                                Picker(L10n.accountsSelectAccount, selection: $selectedAccountId) {
+                                    Text(L10n.designChoose).tag(nil as Int?)
+                                    ForEach(viewModel.bankAccounts) { Text($0.displayName).tag(Optional($0.id)) }
+                                }
                             }
                             #if os(iOS)
                             Button(L10n.designNewAccount) {
@@ -138,6 +151,7 @@ struct InstrumentSetupSheet: View {
     @State private var quadrant: Int?
     @State private var isBusy = false
     @State private var message: String?
+    @FocusState private var identifierFocused: Bool
 
     private var cleanIdentifier: String { identifier.trimmingCharacters(in: .whitespacesAndNewlines).uppercased() }
     private var canSave: Bool { !cleanIdentifier.isEmpty && (result != nil || (manual && !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)) }
@@ -152,6 +166,9 @@ struct InstrumentSetupSheet: View {
                         .textInputAutocapitalization(.characters)
                         #endif
                         .disabled(isBusy)
+                        .focused($identifierFocused)
+                        .submitLabel(.search)
+                        .onSubmit { if !cleanIdentifier.isEmpty && !isBusy { Task { await lookup() } } }
                         .onChange(of: identifier) { _, _ in result = nil; message = nil }
                     Button(L10n.designLookUp) { Task { await lookup() } }
                         .disabled(cleanIdentifier.isEmpty || isBusy)
@@ -165,7 +182,7 @@ struct InstrumentSetupSheet: View {
                         LabeledContent(L10n.instrumentsCurrency, value: result.currency ?? "EUR")
                         if let price = result.value {
                             LabeledContent(L10n.instrumentsCurrentPrice, value: formatCurrency(price, currency: result.currency ?? "EUR"))
-                            LabeledContent(L10n.designPricesAsOf, value: AppDateFormatter.displayDate(result.date))
+                            LabeledContent(L10n.designPriceAsOf, value: AppDateFormatter.displayDate(result.date))
                         }
                     }
                 } else {
@@ -178,7 +195,7 @@ struct InstrumentSetupSheet: View {
                     }
                 }
                 if canSave {
-                    Picker(L10n.designCategories, selection: $quadrant) {
+                    Picker(L10n.designCategory, selection: $quadrant) {
                         Text(L10n.designUnassignedCategory).tag(nil as Int?)
                         ForEach(viewModel.quadrants) { Text($0.name).tag(Optional($0.id)) }
                     }
@@ -198,6 +215,7 @@ struct InstrumentSetupSheet: View {
                         .disabled(!canSave || isBusy || viewModel.demoMode.isDemoModeEnabled)
                 }
             }.interactiveDismissDisabled(isBusy)
+            .onAppear { identifierFocused = true }
         }
     }
 
@@ -218,7 +236,10 @@ struct InstrumentSetupSheet: View {
         if let existing = viewModel.instruments.first(where: { $0.isin == isin }) {
             onCreated(existing); dismiss(); return
         }
-        let instrument = Instrument(isin: isin, ticker: result?.ticker, name: result?.name ?? name,
+        // The manual name is "" on the lookup path; never store an empty name (it rendered blank in pickers).
+        let typedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let instrumentName: String? = result != nil ? result?.name : (typedName.isEmpty ? nil : typedName)
+        let instrument = Instrument(isin: isin, ticker: result?.ticker, name: instrumentName,
             currency: result?.currency ?? currency, quadrantId: quadrant)
         let price = result.flatMap { result in result.value.map { Price(id: nil, isin: isin, date: result.date, value: $0, currency: result.currency) } }
         guard await viewModel.db.createInstrument(instrument, price: price) else { message = L10n.errorSaveFailed; return }

@@ -427,6 +427,7 @@
 "design.overview" = "Vue d’ensemble";
 "design.allocation" = "Répartition";
 "design.categories" = "Catégories";
+"design.category" = "Catégorie";
 "design.valuesHidden" = "Les données financières sont masquées";
 "design.showToEdit" = "Afficher les données pour modifier";
 "design.hideValues" = "Masquer les données financières";
@@ -446,7 +447,7 @@
 "design.compare" = "Comparer";
 "design.expandChart" = "Agrandir le graphique";
 "design.period" = "Période";
-"design.pricesAsOf" = "Date des cours";
+"design.priceAsOf" = "Date du cours";
 "design.lastChecked" = "Dernière vérification";
 "design.unavailablePrices" = "Certaines positions n’ont pas de cours ou de conversion EUR disponible. Elles sont exclues du total.";
 "design.reviewPrices" = "Voir les cours manquants";

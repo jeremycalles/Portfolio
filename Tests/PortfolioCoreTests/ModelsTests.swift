@@ -25,6 +25,14 @@ struct ModelsTests {
         #expect(inst.displayName == "FR0000000001")
     }
 
+    @Test("displayName skips an empty or blank stored name")
+    func instrumentDisplayNameSkipsEmptyName() {
+        let empty = Instrument(isin: "AAPL", ticker: "AAPL", name: "", currency: "USD", quadrantId: nil)
+        #expect(empty.displayName == "AAPL")
+        let blank = Instrument(isin: "FR0000000001", ticker: nil, name: "  ", currency: "EUR", quadrantId: nil)
+        #expect(blank.displayName == "FR0000000001")
+    }
+
     @Test("displayName appends Vera Silver suffix for GECKO coin")
     func instrumentDisplayNameGecko() {
         let inst = Instrument(isin: "COIN:GECKO_SILVER_1OZ", ticker: nil, name: "Gecko Silver", currency: "EUR", quadrantId: nil)

@@ -19,7 +19,8 @@ struct Instrument: Identifiable, Codable, Hashable {
     var quadrantId: Int?
     
     var displayName: String {
-        let base = name ?? ticker ?? isin
+        // Empty names were stored by older lookups; fall through to ticker / ISIN.
+        let base = [name, ticker].compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }.first { !$0.isEmpty } ?? isin
         // Gecko no longer in AuCOFFRE; price is estimated from Vera Silver 1 once
         if isin == "COIN:GECKO_SILVER_1OZ" {
             return "\(base) (est. Vera Silver 1 oz)"

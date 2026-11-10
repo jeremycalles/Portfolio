@@ -557,6 +557,7 @@ extension L10n {
     static var designOverview: String { manager.localized("design.overview") }
     static var designAllocation: String { manager.localized("design.allocation") }
     static var designCategories: String { manager.localized("design.categories") }
+    static var designCategory: String { manager.localized("design.category") }
     static var designValuesHidden: String { manager.localized("design.valuesHidden") }
     static var designShowToEdit: String { manager.localized("design.showToEdit") }
     static var designHideValues: String { manager.localized("design.hideValues") }
@@ -576,7 +577,7 @@ extension L10n {
     static var designCompare: String { manager.localized("design.compare") }
     static var designExpandChart: String { manager.localized("design.expandChart") }
     static var designPeriod: String { manager.localized("design.period") }
-    static var designPricesAsOf: String { manager.localized("design.pricesAsOf") }
+    static var designPriceAsOf: String { manager.localized("design.priceAsOf") }
     static var designLastChecked: String { manager.localized("design.lastChecked") }
     static var designUnavailablePrices: String { manager.localized("design.unavailablePrices") }
     static var designReviewPrices: String { manager.localized("design.reviewPrices") }

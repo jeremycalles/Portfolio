@@ -460,7 +460,7 @@ actor MarketDataService {
                     let date = Date(timeIntervalSince1970: TimeInterval(lastTimestamp))
                     priceDate = AppDateFormatter.yearMonthDay.string(from: date)
                 }
-                let name = await fetchYahooName(ticker: ticker)
+                let name = await yahooName(chartData: data, ticker: ticker)
                 if let finalPrice = price {
                     return MarketDataResult(
                         isin: isin,
@@ -474,7 +474,7 @@ actor MarketDataService {
             }
             // Chart 200 but no time series (timestamp=false). Use meta.regularMarketPrice when quote returns 401.
             if let metaOnly = parseYahooChartMetaOnly(data) {
-                let name = await fetchYahooName(ticker: ticker)
+                let name = await yahooName(chartData: data, ticker: ticker)
                 return MarketDataResult(
                     isin: isin,
                     ticker: ticker,
@@ -496,6 +496,22 @@ actor MarketDataService {
         }
     }
     
+    /// The chart response already carries `longName` / `shortName` in its meta. Use it before
+    /// asking the quote API, which Yahoo often rejects without a crumb (HTTP 401).
+    private func yahooName(chartData: Data, ticker: String) async -> String? {
+        if let json = try? JSONSerialization.jsonObject(with: chartData) as? [String: Any],
+           let chart = json["chart"] as? [String: Any],
+           let results = chart["result"] as? [[String: Any]],
+           let meta = results.first?["meta"] as? [String: Any] {
+            for key in ["longName", "shortName"] {
+                if let name = (meta[key] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty {
+                    return name
+                }
+            }
+        }
+        return await fetchYahooName(ticker: ticker)
+    }
+
     private func fetchYahooName(ticker: String) async -> String? {
         let encoded = urlEncodedTicker(ticker)
         guard let url = URL(string: "https://query1.finance.yahoo.com/v7/finance/quote?symbols=\(encoded)") else { return nil }
