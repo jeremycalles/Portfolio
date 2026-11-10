@@ -413,17 +413,19 @@ struct PortfolioTrendChart: View {
                     Spacer(minLength: 8)
                     if let change = performanceBadge {
                         HStack(spacing: 2) {
-                            Image(systemName: change >= 0 ? "arrow.up.right" : "arrow.down.right")
-                                .font(.caption2)
+                            if let symbol = AppTheme.changeSymbol(change) {
+                                Image(systemName: symbol)
+                                    .font(.caption2)
+                            }
                             Text(formatPercentChange(change))
                                 .font(compact ? .caption2 : .caption)
                                 .fontWeight(.medium)
                                 .monospacedDigit()
                         }
-                        .foregroundColor(AppTheme.changeColor(change))
+                        .foregroundColor(AppTheme.changeTextColor(change))
                         .fixedSize()
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(change >= 0 ? L10n.changeGain : L10n.changeLoss)
+                        .accessibilityLabel(AppTheme.changeAccessibilityLabel(change))
                         .accessibilityValue(formatPercent(abs(change)))
                     }
                 }
@@ -499,7 +501,8 @@ struct PortfolioTrendChart: View {
                         )
                         .symbol(event.kind == .sell ? .triangle : .circle)
                         .symbolSize(28)
-                        .foregroundStyle(event.kind == .sell ? AppTheme.loss : AppTheme.gain)
+                        // Shape tells buy from sell; a buy is not a gain, so no gain/loss color.
+                        .foregroundStyle(Color.primary)
                     }
                 }
                 if interactive, let point = scrubbedPoint {
@@ -631,7 +634,7 @@ struct PortfolioTrendChart: View {
                     Text(formatScrubbedValue(value)).monospacedDigit()
                     Text(formatPercentChange((1 / ratio - 1) * 100))
                         .monospacedDigit()
-                        .foregroundStyle(AppTheme.changeColor(1 / ratio - 1))
+                        .foregroundStyle(AppTheme.changeTextColor((1 / ratio - 1) * 100))
                 }
                 .font(.caption2)
             }

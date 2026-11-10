@@ -207,7 +207,8 @@ struct HoldingDetailView: View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout())
         return layout {
             Image(systemName: transaction.quantityDelta >= 0 ? "arrow.down.left.circle.fill" : "arrow.up.right.circle.fill")
-                .foregroundStyle(transaction.quantityDelta >= 0 ? AppTheme.gain : AppTheme.loss)
+                // Icon direction tells buy from sell; a buy is not a gain, so stay neutral.
+                .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text(transaction.kind.localizedName)

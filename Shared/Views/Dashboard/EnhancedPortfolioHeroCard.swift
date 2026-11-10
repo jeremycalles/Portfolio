@@ -68,7 +68,7 @@ struct EnhancedPortfolioHeroCard: View {
             Text(title).font(.caption).foregroundStyle(.secondary)
             Text(privacyMode || viewModel.demoMode.isDemoModeEnabled ? L10n.privacyHiddenLong : (value ?? L10n.generalNA))
                 .font(AppTheme.Typography.value)
-                .foregroundStyle(privacyMode || viewModel.demoMode.isDemoModeEnabled ? Color.secondary : change.map(AppTheme.changeColor) ?? .secondary)
+                .foregroundStyle(privacyMode || viewModel.demoMode.isDemoModeEnabled ? Color.secondary : change.map(AppTheme.changeTextColor) ?? .secondary)
         }.frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .combine)
     }
 }

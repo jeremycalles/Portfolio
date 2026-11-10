@@ -6,14 +6,16 @@ struct ChangeLabel: View {
     
     var body: some View {
         HStack(spacing: 2) {
-            Image(systemName: change >= 0 ? "arrow.up.right" : "arrow.down.right")
-                .font(.caption2)
+            if let symbol = AppTheme.changeSymbol(change) {
+                Image(systemName: symbol)
+                    .font(.caption2)
+            }
             Text(formatPercentChange(change))
                 .font(.caption)
         }
-        .foregroundColor(change >= 0 ? AppTheme.gain : AppTheme.loss)
+        .foregroundColor(AppTheme.changeTextColor(change))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(change >= 0 ? L10n.changeGain : L10n.changeLoss)
+        .accessibilityLabel(AppTheme.changeAccessibilityLabel(change))
         .accessibilityValue(formatPercent(abs(change)))
     }
 }

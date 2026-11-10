@@ -61,7 +61,7 @@ struct GoldOilRatioCard: View {
                 if let change {
                     Text(formatPercentChange(change))
                         .font(.caption.weight(.medium)).monospacedDigit()
-                        .foregroundStyle(AppTheme.changeColor(change))
+                        .foregroundStyle(AppTheme.changeTextColor(change))
                 }
             }
             sparkline.frame(height: 44)

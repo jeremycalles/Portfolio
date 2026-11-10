@@ -228,3 +228,15 @@ struct ModelsTests {
         )
     }
 }
+
+@Suite("Change styling")
+struct ChangeStylingTests {
+    @Test("A change that displays as 0,00 % has no arrow")
+    func zeroIsUnchanged() {
+        #expect(AppTheme.changeSymbol(0) == nil)
+        #expect(AppTheme.changeSymbol(0.004) == nil)
+        #expect(AppTheme.changeSymbol(-0.004) == nil)
+        #expect(AppTheme.changeSymbol(0.01) == "arrow.up.right")
+        #expect(AppTheme.changeSymbol(-0.01) == "arrow.down.right")
+    }
+}

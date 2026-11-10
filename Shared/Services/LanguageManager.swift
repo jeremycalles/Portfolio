@@ -106,6 +106,7 @@ struct L10n {
     static var generalBuild: String { manager.localized("general.build") }
     static var changeGain: String { manager.localized("change.gain") }
     static var changeLoss: String { manager.localized("change.loss") }
+    static var changeNone: String { manager.localized("change.none") }
     
     // Navigation
     static var navDashboard: String { manager.localized("nav.dashboard") }

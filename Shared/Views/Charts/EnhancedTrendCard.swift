@@ -57,13 +57,15 @@ struct EnhancedTrendCard: View {
                 
                 if !privacyMode, let change = changePercent {
                     HStack(spacing: 3) {
-                        Image(systemName: change >= 0 ? "arrow.up.right" : "arrow.down.right")
-                            .font(AppTheme.Typography.caption.weight(.bold))
+                        if let symbol = AppTheme.changeSymbol(change) {
+                            Image(systemName: symbol)
+                                .font(AppTheme.Typography.caption.weight(.bold))
+                        }
                         Text(formatPercentChange(change, fractionDigits: 1))
                             .font(AppTheme.Typography.label.weight(.semibold))
                             .monospacedDigit()
                     }
-                    .foregroundColor(AppTheme.changeColor(change))
+                    .foregroundColor(AppTheme.changeTextColor(change))
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .background(Capsule().fill(AppTheme.changeColor(change).opacity(0.12)))

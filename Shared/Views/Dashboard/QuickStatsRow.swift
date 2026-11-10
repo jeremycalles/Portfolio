@@ -29,7 +29,7 @@ struct QuickStatsRow: View {
             stats.append(QuickStatData(
                 // Sign decides the arrow: the best holding can still be down.
                 icon: best.change >= 0 ? "arrow.up.right" : "arrow.down.right",
-                iconColor: AppTheme.changeColor(best.change),
+                iconColor: AppTheme.changeTextColor(best.change),
                 title: L10n.statsBestPerformer,
                 value: formatPercentChange(best.change, fractionDigits: 1),
                 detail: best.name
@@ -41,7 +41,7 @@ struct QuickStatsRow: View {
             stats.append(QuickStatData(
                 // Sign decides the arrow: the best holding can still be down.
                 icon: worst.change >= 0 ? "arrow.up.right" : "arrow.down.right",
-                iconColor: AppTheme.changeColor(worst.change),
+                iconColor: AppTheme.changeTextColor(worst.change),
                 title: L10n.statsWorstPerformer,
                 value: formatPercentChange(worst.change, fractionDigits: 1),
                 detail: worst.name

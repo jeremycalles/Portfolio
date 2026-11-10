@@ -68,8 +68,55 @@ enum AppTheme {
         return allocationPalette[abs(id) % allocationPalette.count]
     }
 
+    /// Gain/loss for chart lines and fills. Text uses `changeTextColor`.
     static func changeColor(_ change: Double) -> Color {
         change >= 0 ? gain : loss
+    }
+
+    /// Gain/loss for text and small icons. iOS uses darker (light mode) and lighter
+    /// (dark mode) shades of the same blue/amber so they reach 4.5:1 on both grouped
+    /// backgrounds; system blue/orange measure about 4:1 and 2:1 as text.
+    /// macOS keeps the system colors.
+    #if os(iOS)
+    static let gainText = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0x40 / 255, green: 0x9C / 255, blue: 0xFF / 255, alpha: 1)   // #409CFF
+            : UIColor(red: 0x00 / 255, green: 0x62 / 255, blue: 0xCC / 255, alpha: 1)   // #0062CC
+    })
+    static let lossText = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0xFF / 255, green: 0x9F / 255, blue: 0x0A / 255, alpha: 1)   // #FF9F0A
+            : UIColor(red: 0xA6 / 255, green: 0x52 / 255, blue: 0x00 / 255, alpha: 1)   // #A65200
+    })
+    #else
+    static let gainText = gain
+    static let lossText = loss
+    #endif
+
+    /// A change that displays as 0,00 % is neither a gain nor a loss (iOS only;
+    /// macOS keeps its previous rendering).
+    static func isUnchanged(_ change: Double) -> Bool {
+        #if os(iOS)
+        abs(change) < 0.005
+        #else
+        false
+        #endif
+    }
+
+    static func changeTextColor(_ change: Double) -> Color {
+        if isUnchanged(change) { return neutral }
+        return change >= 0 ? gainText : lossText
+    }
+
+    /// Arrow for a change; nil when unchanged.
+    static func changeSymbol(_ change: Double) -> String? {
+        if isUnchanged(change) { return nil }
+        return change >= 0 ? "arrow.up.right" : "arrow.down.right"
+    }
+
+    static func changeAccessibilityLabel(_ change: Double) -> String {
+        if isUnchanged(change) { return L10n.changeNone }
+        return change >= 0 ? L10n.changeGain : L10n.changeLoss
     }
 }
 

@@ -25,6 +25,7 @@
 "general.build" = "Build";
 "change.gain" = "Gain";
 "change.loss" = "Loss";
+"change.none" = "No change";
 
 // MARK: - Lock (macOS)
 "lock.unlockButton" = "Unlock with Touch ID";
