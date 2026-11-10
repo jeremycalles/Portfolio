@@ -673,6 +673,8 @@ extension L10n {
 
 extension L10n {
     static var designChoose: String { manager.localized("design.choose") }
+    static var designCostUnknown: String { manager.localized("design.costUnknown") }
+    static var designPositionActionsFooter: String { manager.localized("design.positionActionsFooter") }
 }
 
 extension L10n {

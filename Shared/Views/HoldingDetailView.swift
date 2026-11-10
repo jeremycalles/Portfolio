@@ -43,6 +43,13 @@ struct HoldingDetailView: View {
         viewModel.cachedHoldingDetailsByAccount[accountId]?.first { $0.isin == isin }?.currentValueEUR
     }
 
+    private var positionReturn: Double? { viewModel.cachedPositionTWR["\(accountId)-\(isin)"] }
+
+    /// Oldest acquisition without a price: editing it is what unlocks cost and P&L.
+    private var transactionMissingCost: HoldingTransaction? {
+        transactions.filter { $0.quantityDelta > 0 && $0.unitPrice == nil }.sorted { $0.date < $1.date }.first
+    }
+
     var body: some View {
         List {
             Section {
@@ -57,8 +64,25 @@ struct HoldingDetailView: View {
             }
 
             Section {
-                metricRow(L10n.designCurrentValue, value: currentValue.map { formatCurrency($0, currency: "EUR") })
-                metricRow(L10n.designInvestmentReturn, value: viewModel.cachedPositionTWR["\(accountId)-\(isin)"].map { formatPercentChange($0) })
+                // Value and return are what this screen is for: make them the most prominent.
+                VStack(alignment: .leading, spacing: AppTheme.Spacing.small) {
+                    Text(L10n.designCurrentValue)
+                        .font(.subheadline).foregroundStyle(.secondary)
+                    Text(hideValues ? L10n.privacyHiddenLong : (currentValue.map { formatCurrency($0, currency: "EUR") } ?? L10n.generalNA))
+                        .font(AppTheme.Typography.hero)
+                        .minimumScaleFactor(0.6)
+                        .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(L10n.designInvestmentReturn)
+                            .font(.subheadline).foregroundStyle(.secondary)
+                        Spacer(minLength: AppTheme.Spacing.small)
+                        Text(hideValues ? L10n.privacyHiddenLong : (positionReturn.map { formatPercentChange($0) } ?? L10n.generalNA))
+                            .font(AppTheme.Typography.value)
+                            .foregroundStyle(hideValues ? Color.secondary : positionReturn.map(AppTheme.changeTextColor) ?? .secondary)
+                    }
+                }
+                .padding(.vertical, AppTheme.Spacing.xSmall)
+                .accessibilityElement(children: .combine)
                 PeriodChips(selectedPeriod: $viewModel.selectedPeriod)
             }
             Section {
@@ -85,19 +109,27 @@ struct HoldingDetailView: View {
 
             Section {
                 metricRow(L10n.holdingsQuantity, value: formatQuantity(ledger.quantity))
-                metricRow(
-                    L10n.holdingsAverageCost,
-                    value: hasKnownCosts ? ledger.averageCost.map { formatCurrency($0, currency: instrument?.currency ?? "EUR") } : nil
-                )
-                metricRow(
-                    L10n.holdingsUnrealizedPnL,
-                    value: hasKnownCosts ? ledger.unrealizedProfitLoss(currentUnitPrice: latestPrice?.value)
-                        .map { formatCurrency($0, currency: instrument?.currency ?? "EUR") } : nil
-                )
-                metricRow(
-                    L10n.holdingsRealizedPnL,
-                    value: hasKnownCosts && hasKnownProceeds ? formatCurrency(ledger.realizedProfitLoss, currency: instrument?.currency ?? "EUR") : nil
-                )
+                if hasKnownCosts {
+                    metricRow(
+                        L10n.holdingsAverageCost,
+                        value: ledger.averageCost.map { formatCurrency($0, currency: instrument?.currency ?? "EUR") }
+                    )
+                    metricRow(
+                        L10n.holdingsUnrealizedPnL,
+                        value: ledger.unrealizedProfitLoss(currentUnitPrice: latestPrice?.value)
+                            .map { formatCurrency($0, currency: instrument?.currency ?? "EUR") }
+                    )
+                    metricRow(
+                        L10n.holdingsRealizedPnL,
+                        value: hasKnownProceeds ? formatCurrency(ledger.realizedProfitLoss, currency: instrument?.currency ?? "EUR") : nil
+                    )
+                } else if let missing = transactionMissingCost {
+                    // Missing purchase prices are common: one actionable row instead of three "N/A".
+                    Button { editingTransaction = missing } label: {
+                        Label(L10n.designCostUnknown, systemImage: "plus.circle")
+                    }
+                    .disabled(hideValues)
+                }
             }
 
             Section(L10n.holdingsTransactions) {
@@ -111,7 +143,16 @@ struct HoldingDetailView: View {
                         Button {
                             editingTransaction = transaction
                         } label: {
-                            transactionRow(transaction)
+                            HStack {
+                                transactionRow(transaction)
+                                #if os(iOS)
+                                Image(systemName: "chevron.right")
+                                    .font(.footnote.weight(.semibold))
+                                    .foregroundStyle(.tertiary)
+                                    .accessibilityHidden(true)
+                                #endif
+                            }
+                            .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         .disabled(hideValues)
@@ -127,15 +168,24 @@ struct HoldingDetailView: View {
             }
 
             Section {
-                Button(L10n.holdingsClosePosition, role: .destructive) {
+                // Closing keeps the history, so it is not styled as destructive (it still confirms).
+                Button(L10n.holdingsClosePosition) {
                     showingCloseConfirmation = true
                 }.disabled(hideValues || ledger.quantity <= 0)
                 Button(L10n.holdingsDeleteWithHistory, role: .destructive) {
                     showingDeleteHistoryConfirmation = true
                 }.disabled(hideValues)
+            } footer: {
+                Text(L10n.designPositionActionsFooter)
             }
         }
         .navigationTitle(instrument?.displayName ?? isin)
+        #if os(iOS)
+        // Long fund names truncate in a large title.
+        .navigationBarTitleDisplayMode(.inline)
+        // Values hidden here disable editing; give a way to reveal them without leaving.
+        .portfolioPrivacyToolbar()
+        #endif
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button {

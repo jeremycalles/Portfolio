@@ -10,18 +10,11 @@ func formatCurrency(_ value: Double, currency: String) -> String {
     return formatter.string(from: NSNumber(value: value)) ?? "\(currency) \(value)"
 }
 
-/// Uses the same locale as currency amounts, so "378,5400" sits next to "44 421,67 €"
+/// Uses the same locale as currency amounts, so "378,54" sits next to "44 421,67 €"
 /// instead of mixing decimal separators on one screen.
 func formatQuantity(_ value: Double, locale: Locale = .autoupdatingCurrent) -> String {
-    let digits: Int
-    if value == floor(value) {
-        digits = 0
-    } else if value * 10 == floor(value * 10) {
-        digits = 1
-    } else {
-        digits = 4
-    }
-    return value.formatted(.number.precision(.fractionLength(digits)).grouping(.never).locale(locale))
+    // Up to 4 decimals, trailing zeros trimmed ("378,54", not "378,5400").
+    value.formatted(.number.precision(.fractionLength(0...4)).grouping(.never).locale(locale))
 }
 
 /// Compact amount for axes and ring centers ("13,2 k", "1,2 M").

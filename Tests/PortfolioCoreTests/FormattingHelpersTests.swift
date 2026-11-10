@@ -22,9 +22,10 @@ struct FormattingHelpersTests {
         #expect(formatQuantity(0.3, locale: en) == "0.3")
     }
 
-    @Test("formatQuantity formats multi-decimal values with 4 digits")
+    @Test("formatQuantity shows up to 4 decimals without trailing zeros")
     func formatQuantityMultiDecimal() {
-        #expect(formatQuantity(10.25, locale: en) == "10.2500")
+        #expect(formatQuantity(10.25, locale: en) == "10.25")
+        #expect(formatQuantity(2.123456, locale: en) == "2.1235")
         #expect(formatQuantity(0.1234, locale: en) == "0.1234")
         #expect(formatQuantity(1.0001, locale: en) == "1.0001")
     }
@@ -32,7 +33,7 @@ struct FormattingHelpersTests {
     @Test("formatQuantity uses the locale's decimal separator and no grouping")
     func formatQuantityFrench() {
         let fr = Locale(identifier: "fr_FR")
-        #expect(formatQuantity(378.54, locale: fr) == "378,5400")
+        #expect(formatQuantity(378.54, locale: fr) == "378,54")
         #expect(formatQuantity(1234.5, locale: fr) == "1234,5")
     }
 

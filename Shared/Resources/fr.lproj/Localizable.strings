@@ -545,3 +545,5 @@
 "lock.authenticating" = "Déverrouillage…";
 "lock.privacyReassurance" = "Vos informations financières restent masquées jusqu’au déverrouillage.";
 "lock.actionUnlock" = "Déverrouiller";
+"design.costUnknown" = "Ajoutez un prix d’achat pour voir le coût moyen et les plus ou moins-values";
+"design.positionActionsFooter" = "Clôturer la position enregistre la vente de la quantité restante et conserve l’historique. Supprimer avec l’historique efface la position et toutes ses opérations.";

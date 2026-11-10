@@ -716,9 +716,12 @@ struct PortfolioTrendChart: View {
             } else {
                 Label(
                     L10n.chartMovingAverages,
-                    systemImage: selectedMovingAverages.isEmpty ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill"
+                    // A chart glyph, not a filter funnel: this adds lines to the chart.
+                    systemImage: "chart.line.flattrend.xyaxis"
                 )
+                .labelStyle(.titleAndIcon)
                 .font(.caption)
+                .symbolVariant(selectedMovingAverages.isEmpty ? .none : .fill)
             }
         }
         // Cap the height: inside a List row the Menu reported a very tall ideal height,
