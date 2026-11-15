@@ -14,8 +14,12 @@ extension AppViewModel {
         return index
     }
 
+    /// `pricingAtFirstQuote` values a transaction that predates every stored quote at
+    /// the instrument's first quote. The value history only counts the position from
+    /// that quote on, so the flow matches the amount that enters it.
     func cashflowData(
-        transactions: [HoldingTransaction]
+        transactions: [HoldingTransaction],
+        pricingAtFirstQuote: Bool = false
     ) async -> (cashflows: [PortfolioCashflow], events: [PortfolioChartEvent], isComplete: Bool) {
         let priceIndex = await buildPriceIndex(for: Array(Set(transactions.map(\.isin))))
         var cashflows: [PortfolioCashflow] = []
@@ -29,13 +33,19 @@ extension AppViewModel {
                 index: priceIndex[transaction.isin] ?? [],
                 date: transaction.date
             )
-            guard let price = transaction.unitPrice ?? fallbackPrice, price.isFinite, price >= 0 else { isComplete = false; continue }
+            var rateDate = transaction.date
+            var knownPrice = transaction.unitPrice ?? fallbackPrice
+            if knownPrice == nil, pricingAtFirstQuote, let first = priceIndex[transaction.isin]?.first {
+                knownPrice = first.value
+                rateDate = first.date
+            }
+            guard let price = knownPrice, price.isFinite, price >= 0 else { isComplete = false; continue }
             // A fee increases a contribution and reduces the proceeds of a withdrawal.
             let native = transaction.quantityDelta * price + max(0, transaction.fees ?? 0)
             guard let amountEUR = await convertToEUR(
                 value: native,
                 fromCurrency: getInstrumentCurrency(forIsin: transaction.isin),
-                onDate: transaction.date
+                onDate: rateDate
             ) else { isComplete = false; continue }
             let cashflow = PortfolioCashflow(date: transaction.date, amountEUR: amountEUR)
             cashflows.append(cashflow)
@@ -461,7 +471,7 @@ extension AppViewModel {
             transactions: transactions,
             cutoffStr: start
         )
-        let flows = await cashflowData(transactions: transactions)
+        let flows = await cashflowData(transactions: transactions, pricingAtFirstQuote: true)
         guard flows.isComplete else { return [:] }
         let index = PortfolioAnalytics.returnSeries(nav, cashflows: flows.cashflows)
             .map { (date: $0.date, value: 1 + $0.value / 100) }

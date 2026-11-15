@@ -222,7 +222,18 @@ extension AppViewModel {
         }
         
         var prices: [Price] = []
-        for ticker in tickersToTry {
+        // Veracash and coin pseudo-ISINs are not Yahoo symbols; they have their own history sources.
+        let isPseudoIsin = instrument.isin.hasPrefix("VERACASH:") || instrument.isin.hasPrefix("COIN:")
+        if isPseudoIsin {
+            prices = await marketData.fetchHistoricalData(
+                isin: instrument.isin, ticker: instrument.ticker, period: period, interval: interval
+            )
+            if !silent {
+                let ts = AppDateFormatter.yearMonthDayTime.string(from: Date())
+                backfillLogs.append("[\(ts)] \(instrument.isin) → \(prices.count) price records")
+            }
+        }
+        for ticker in isPseudoIsin ? [] : tickersToTry {
             let ts = AppDateFormatter.yearMonthDayTime.string(from: Date())
             if !silent { backfillLogs.append("[\(ts)] Trying ticker: \(ticker)") }
             let result = await marketData.fetchHistoricalDataForTicker(isin: instrument.isin, ticker: ticker, period: period, interval: interval)
