@@ -240,3 +240,39 @@ struct ChangeStylingTests {
         #expect(AppTheme.changeSymbol(-0.01) == "arrow.down.right")
     }
 }
+
+@Suite("AuCOFFRE parsing")
+struct AuCoffreParsingTests {
+    @Test("valuation converts cents and keeps the quotation day")
+    func valuation() throws {
+        let json = #"{"valuations":{"1":{"amount":73250,"currency":"EUR","valued_at":"2026-12-11T17:00:00+01:00"}}}"#
+        let result = try #require(MarketDataService.parseAuCoffreValuation(Data(json.utf8), familyID: "1"))
+        #expect(result.value == 732.5)
+        #expect(result.currency == "EUR")
+        #expect(result.date == "2026-12-11")
+    }
+
+    @Test("empty or unavailable valuation returns nil")
+    func emptyValuation() {
+        for json in [#"{"valuations":{}}"#, #"{"valuations":{"1":null}}"#] {
+            #expect(MarketDataService.parseAuCoffreValuation(Data(json.utf8), familyID: "1") == nil)
+        }
+    }
+
+    @Test("series keeps one close per day, sorted")
+    func series() {
+        let json = #"{"candles":[[1796904000000,1,1,1,110],[1796817600000,1,1,1,100],[1796907600000,1,1,1,111]]}"#
+        let prices = MarketDataService.parseAuCoffreSeries(Data(json.utf8), isin: "COIN:NAPOLEON_20F")
+        #expect(prices.map(\.value) == [100, 111])
+    }
+
+    @Test("series URL carries the page signature")
+    func seriesURL() {
+        let html = ["locale", "series", "source", "params[product-type]", "params[ref]", "signature"]
+            .map { "<input type=\"hidden\" name=\"\($0)\" value=\"x\">" }
+            .joined()
+        let url = MarketDataService.auCoffreSeriesRequestURL(fromPage: html)
+        #expect(url?.query?.contains("signature=x") == true)
+        #expect(MarketDataService.auCoffreSeriesRequestURL(fromPage: "<html></html>") == nil)
+    }
+}

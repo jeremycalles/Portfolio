@@ -786,45 +786,21 @@ actor MarketDataService {
     }
 #endif
     
-    // MARK: - AuCOFFRE Coin Scraping
-    // Coin configuration: maps pseudo-ISIN to scraping source
-    // Uses either /cours-or main page (for common coins) or specific quotation pages
-    private static let coinConfigs: [String: (url: String, searchText: String, name: String, ticker: String, quantity: Double)] = [
-        "COIN:NAPOLEON_20F": (
-            url: "https://www.aucoffre.com/cours-or",
-            searchText: "Napoléon 20F",
-            name: "Napoléon 20F",
-            ticker: "NAPOLEON_20F",
-            quantity: 1.0
-        ),
-        "COIN:VERAMAX_GOLD_1/10OZ": (
-            url: "https://www.aucoffre.com/cours/categorie-supertype/graphique-cotation-187",
-            searchText: "Vera Max",
-            name: "Vera Max 1/10 oz Or",
-            ticker: "VERAMAX_GOLD",
-            quantity: 1.0
-        ),
+    // MARK: - AuCOFFRE Coins
+    // AuCOFFRE pages no longer contain prices: they are loaded from JSON endpoints.
+    // `familyID` identifies the product on both the valuation and quotation pages.
+    private static let coinConfigs: [String: (familyID: String, name: String, ticker: String)] = [
+        "COIN:NAPOLEON_20F": ("1", "Napoléon 20F", "NAPOLEON_20F"),
+        "COIN:VERAMAX_GOLD_1/10OZ": ("187", "Vera Max 1/10 oz Or", "VERAMAX_GOLD"),
         // Gecko no longer in AuCOFFRE inventory; use Vera Silver 1 once as estimation
-        "COIN:GECKO_SILVER_1OZ": (
-            url: "https://www.aucoffre.com/cours/categorie-supertype/graphique-cotation-197",
-            searchText: "Vera Silver 1 once",
-            name: "Vera Silver Gecko 1 oz",
-            ticker: "GECKO_SILVER",
-            quantity: 1.0
-        ),
+        "COIN:GECKO_SILVER_1OZ": ("197", "Vera Silver Gecko 1 oz", "GECKO_SILVER"),
         // Note: COIN:GOLD_BAR_1OZ uses Veracash gold spot price - handled separately below
     ]
     
-    // Historical data URLs for coins (AuCOFFRE quotation pages with embedded chart data)
-    // These pages contain ~6 months of historical price data in the initialData JSON
-    private static let coinHistoricalURLs: [String: String] = [
-        "COIN:NAPOLEON_20F": "https://www.aucoffre.com/cours/categorie-supertype/graphique-cotation-1",
-        "COIN:VERAMAX_GOLD_1/10OZ": "https://www.aucoffre.com/cours/categorie-supertype/graphique-cotation-187",
-        "COIN:GECKO_SILVER_1OZ": "https://www.aucoffre.com/cours/categorie-supertype/graphique-cotation-197",
-        // Note: COIN:GOLD_BAR_1OZ uses Yahoo Finance gold futures (GC=F) - handled separately
-    ]
+    private static let auCoffreValuationURL = "https://www.aucoffre.com/wp-json/theme/v1/product-valuations"
+    private static let auCoffreSeriesURL = "https://www.aucoffre.com/wp-json/ac-chart/v1/series"
+    private static let auCoffreQuotationURL = "https://www.aucoffre.com/cours/categorie-supertype/graphique-cotation-"
     
-#if canImport(SwiftSoup)
     private func scrapeAuCoffreCoin(isin: String) async -> MarketDataResult {
         let today = AppDateFormatter.todayString
         
@@ -843,237 +819,109 @@ actor MarketDataService {
         }
         
         guard let config = Self.coinConfigs[isin] else {
-            return MarketDataResult(isin: isin, ticker: nil, name: nil, value: nil, currency: "EUR", date: today)
+            return MarketDataResult(isin: isin, ticker: nil, name: nil, value: nil, currency: "EUR", date: today, failureReason: "Unknown coin")
         }
         
-        guard let url = URL(string: config.url) else {
-            return MarketDataResult(isin: isin, ticker: config.ticker, name: config.name, value: nil, currency: "EUR", date: today)
+        func failure(_ reason: String) -> MarketDataResult {
+            log("[AuCOFFRE] \(config.name): \(reason)")
+            return MarketDataResult(isin: isin, ticker: config.ticker, name: config.name, value: nil, currency: "EUR", date: today, failureReason: reason)
         }
         
-        let request = createRequest(url: url, additionalHeaders: [("Accept", "text/html,application/xhtml+xml")])
+        guard let url = URL(string: "\(Self.auCoffreValuationURL)?ids=\(config.familyID)") else {
+            return failure("Invalid AuCOFFRE URL")
+        }
+        let request = createRequest(url: url, additionalHeaders: [("Accept", "application/json")])
         
         do {
-            let (data, response) = try await performRequest(request)
-            
-            guard let httpResponse = response as? HTTPURLResponse,
-                  (200...399).contains(httpResponse.statusCode),
-                  let html = String(data: data, encoding: .utf8) else {
-                log("[AuCOFFRE] Failed to fetch \(config.url)")
-                return MarketDataResult(isin: isin, ticker: config.ticker, name: config.name, value: nil, currency: "EUR", date: today)
-            }
-            
-            let doc = try SwiftSoup.parse(html)
-            
-            // Strategy 1: Find table rows (existing logic)
-            for row in try doc.select("tr") {
-                let rowText = try row.text()
+            // A "pending" family is being refreshed server-side: ask once more, as the website does
+            for attempt in 0..<2 {
+                let (data, response) = try await performRequest(request)
+                let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+                guard status == 200 else { return failure("AuCOFFRE HTTP \(status)") }
                 
-                // Check if this row contains our product (use searchText for matching)
-                if rowText.contains(config.searchText) {
-                    // Look for price cells in this row (format: "XXX,XX €")
-                    let cells = try row.select("td")
-                    for cell in cells {
-                        let cellText = try cell.text().trimmingCharacters(in: .whitespaces)
-                        // Price cell contains € but not % (to exclude variation column)
-                        if cellText.contains("€") && !cellText.contains("%") {
-                            if let price = extractAuCoffrePrice(from: cellText) {
-                                let unitPrice = price / config.quantity
-                                log("[AuCOFFRE] Found \(config.name): \(price) / \(config.quantity) = \(unitPrice) EUR")
-                                return MarketDataResult(isin: isin, ticker: config.ticker, name: config.name, value: unitPrice, currency: "EUR", date: today)
-                            }
-                        }
-                    }
+                if let valuation = Self.parseAuCoffreValuation(data, familyID: config.familyID) {
+                    return MarketDataResult(isin: isin, ticker: config.ticker, name: config.name, value: valuation.value, currency: valuation.currency, date: valuation.date ?? today)
                 }
+                if attempt == 0 { try await Task.sleep(nanoseconds: 2_000_000_000) }
             }
-            
-            // Strategy 2: Look for the product in links and find price in same context
-            for link in try doc.select("a") {
-                let linkText = try link.text()
-                if linkText.contains(config.searchText) {
-                    // Found the product link, look for price in parent row
-                    if let parentRow = link.parent()?.parent() {
-                        let rowText = try parentRow.text()
-                        if let price = extractAuCoffrePrice(from: rowText) {
-                            let unitPrice = price / config.quantity
-                            log("[AuCOFFRE] Found \(config.name) via link: \(price) / \(config.quantity) = \(unitPrice) EUR")
-                            return MarketDataResult(isin: isin, ticker: config.ticker, name: config.name, value: unitPrice, currency: "EUR", date: today)
-                        }
-                    }
-                }
-            }
-            
-            // Strategy 3: Full body text search (fallback for "Prix unitaire" etc.)
-            let bodyText = try doc.body()?.text() ?? ""
-            if bodyText.contains(config.searchText) {
-                // If searchText is "Prix unitaire", look for price after it
-                if let range = bodyText.range(of: config.searchText) {
-                    let suffix = String(bodyText[range.upperBound...])
-                    // Extract price from the next 50 chars
-                    let candidate = String(suffix.prefix(50))
-                    if let price = extractAuCoffrePrice(from: candidate) {
-                        let unitPrice = price / config.quantity
-                        log("[AuCOFFRE] Found \(config.name) in body: \(price) / \(config.quantity) = \(unitPrice) EUR")
-                        return MarketDataResult(isin: isin, ticker: config.ticker, name: config.name, value: unitPrice, currency: "EUR", date: today)
-                    }
-                }
-            }
-            
-            log("[AuCOFFRE] Could not find '\(config.searchText)' on \(config.url)")
+            return failure("AuCOFFRE has no price available")
         } catch {
-            log("[AuCOFFRE] Scraping error for \(isin): \(error)")
+            return failure(error.localizedDescription)
         }
-        
-        return MarketDataResult(isin: isin, ticker: config.ticker, name: config.name, value: nil, currency: "EUR", date: today)
     }
     
-    private func extractAuCoffrePrice(from text: String) -> Double? {
-        // Look for price pattern like "613,47 €" or "2 798,32 €" or "613.47 €"
-        // Pattern: digits with optional spaces/dots for thousands, comma or dot for decimals, then €
-        let components = text.components(separatedBy: "€")
-        
-        for (index, component) in components.enumerated() {
-            guard index < components.count - 1 else { continue }
-            
-            let beforeEuro = component.trimmingCharacters(in: .whitespaces)
-            
-            // Find the last number-like sequence before €
-            var priceString = ""
-            var foundNumber = false
-            
-            for char in beforeEuro.reversed() {
-                if char.isNumber || char == "," || char == "." || (char == " " && foundNumber) {
-                    foundNumber = true
-                    priceString = String(char) + priceString
-                } else if foundNumber {
-                    break
-                }
-            }
-            
-            // Clean: remove spaces, convert comma to dot for parsing
-            var cleanPrice = priceString
-                .replacingOccurrences(of: " ", with: "")
-                .trimmingCharacters(in: .whitespaces)
-            
-            // Handle European format: "1.234,56" -> "1234.56"
-            if cleanPrice.contains(",") {
-                // If has both . and , assume . is thousands separator
-                if cleanPrice.contains(".") {
-                    cleanPrice = cleanPrice.replacingOccurrences(of: ".", with: "")
-                }
-                cleanPrice = cleanPrice.replacingOccurrences(of: ",", with: ".")
-            }
-            
-            if let price = Double(cleanPrice), price > 10 {
-                return price
-            }
-        }
-        
-        return nil
+    /// Parses `{"valuations":{"1":{"amount":<cents>,"currency":"EUR","valued_at":"<ISO 8601>"}}}`.
+    static func parseAuCoffreValuation(_ data: Data, familyID: String) -> (value: Double, currency: String, date: String?)? {
+        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let valuations = json["valuations"] as? [String: Any],
+              let valuation = valuations[familyID] as? [String: Any],
+              let cents = (valuation["amount"] as? NSNumber)?.doubleValue, cents > 0,
+              let currency = valuation["currency"] as? String else { return nil }
+        // The date part of the timestamp is the quotation day
+        let date = (valuation["valued_at"] as? String)
+            .map { String($0.prefix(10)) }
+            .flatMap { AppDateFormatter.yearMonthDay.date(from: $0) != nil ? $0 : nil }
+        return (cents / 100, currency, date)
     }
     
-    /// Scrape historical price data from AuCOFFRE quotation pages.
-    /// AuCOFFRE embeds ~6 months of historical data in the page HTML as JSON.
+    /// Daily history (1 year) from the chart endpoint. It requires the signed
+    /// parameters embedded in the coin's quotation page.
     func scrapeAuCoffreHistorical(isin: String) async -> [Price] {
-        guard let urlString = Self.coinHistoricalURLs[isin],
-              let url = URL(string: urlString) else {
-            log("[AuCOFFRE Historical] No historical URL configured for \(isin)")
+        guard let config = Self.coinConfigs[isin],
+              let pageURL = URL(string: Self.auCoffreQuotationURL + config.familyID) else {
+            log("[AuCOFFRE Historical] No history configured for \(isin)")
             return []
         }
         
-        let request = createRequest(url: url, additionalHeaders: [
-            ("Accept-Language", "fr-FR,fr;q=0.9,en;q=0.8"),
-            ("Accept", "text/html,application/xhtml+xml")
-        ])
-        
         do {
-            let (data, response) = try await performRequest(request)
-            
-            guard let httpResponse = response as? HTTPURLResponse,
-                  (200...399).contains(httpResponse.statusCode),
-                  let html = String(data: data, encoding: .utf8) else {
-                log("[AuCOFFRE Historical] Failed to fetch \(urlString)")
+            let (page, _) = try await performRequest(createRequest(url: pageURL, additionalHeaders: [("Accept", "text/html,application/xhtml+xml")]))
+            guard let html = String(data: page, encoding: .utf8),
+                  let seriesURL = Self.auCoffreSeriesRequestURL(fromPage: html) else {
+                log("[AuCOFFRE Historical] Chart form not found for \(isin)")
                 return []
             }
-            
-            // Extract the JSON data block containing initialData
-            // Format: {"state": {...}, "initialData": {"data": [[timestamp_ms, price], ...]}, "config": {...}}
-            guard let jsonRange = html.range(of: #"<script[^>]*>\s*(\{[^<]*"initialData"[^<]*\})\s*</script>"#, options: .regularExpression) else {
-                log("[AuCOFFRE Historical] Could not find initialData JSON in page for \(isin)")
-                return []
-            }
-            
-            // Extract just the JSON object
-            let scriptContent = String(html[jsonRange])
-            guard let jsonStart = scriptContent.firstIndex(of: "{"),
-                  let jsonEnd = scriptContent.lastIndex(of: "}") else {
-                log("[AuCOFFRE Historical] Could not extract JSON from script for \(isin)")
-                return []
-            }
-            
-            let jsonString = String(scriptContent[jsonStart...jsonEnd])
-            guard let jsonData = jsonString.data(using: .utf8),
-                  let json = try? JSONSerialization.jsonObject(with: jsonData) as? [String: Any],
-                  let initialData = json["initialData"] as? [String: Any],
-                  let historical = initialData["data"] as? [[Any]] else {
-                log("[AuCOFFRE Historical] Could not parse initialData for \(isin)")
-                return []
-            }
-            
-            // Convert [timestamp_ms, price] pairs to Price objects
-            var prices: [Price] = []
-            var seenDates: Set<String> = []
-            
-            for point in historical {
-                guard point.count >= 2,
-                      let timestampMs = point[0] as? Double,
-                      let price = point[1] as? Double else { continue }
-                
-                let date = Date(timeIntervalSince1970: timestampMs / 1000)
-                let dateString = AppDateFormatter.yearMonthDay.string(from: date)
-                
-                // Keep only one price per day (use the first occurrence)
-                if !seenDates.contains(dateString) {
-                    seenDates.insert(dateString)
-                    prices.append(Price(
-                        id: nil,
-                        isin: isin,
-                        date: dateString,
-                        value: price,
-                        currency: "EUR"
-                    ))
-                }
-            }
-            
-            // Sort by date
-            prices.sort { $0.date < $1.date }
-            
+            let (data, _) = try await performRequest(createRequest(url: seriesURL, additionalHeaders: [("Accept", "application/json")]))
+            let prices = Self.parseAuCoffreSeries(data, isin: isin)
             log("[AuCOFFRE Historical] Found \(prices.count) historical prices for \(isin)")
             return prices
-            
         } catch {
             log("[AuCOFFRE Historical] Scraping error for \(isin): \(error)")
             return []
         }
     }
-#else
-    private func scrapeAuCoffreCoin(isin: String) async -> MarketDataResult {
-        let today = AppDateFormatter.todayString
-        // Gold bar uses Veracash spot even without SwiftSoup (calls the #else stub)
-        if isin == "COIN:GOLD_BAR_1OZ" {
-            let gramPrice = await scrapeVeracashGold(premium: false)
-            let ouncePrice = gramPrice.map { $0 * Self.troyOunceGrams }
-            return MarketDataResult(isin: isin, ticker: "GOLD_BAR_1OZ", name: "Lingot Or 1 once (Veracash Spot)", value: ouncePrice, currency: "EUR", date: today)
+    
+    static func auCoffreSeriesRequestURL(fromPage html: String) -> URL? {
+        var items: [URLQueryItem] = []
+        for name in ["locale", "series", "source", "params[product-type]", "params[ref]", "signature"] {
+            let pattern = "name=\"\(NSRegularExpression.escapedPattern(for: name))\"\\s+value=\"([^\"]*)\""
+            guard let regex = try? NSRegularExpression(pattern: pattern),
+                  let match = regex.firstMatch(in: html, range: NSRange(html.startIndex..., in: html)),
+                  let range = Range(match.range(at: 1), in: html) else { return nil }
+            items.append(URLQueryItem(name: name, value: String(html[range])))
         }
-        let config = Self.coinConfigs[isin]
-        return MarketDataResult(isin: isin, ticker: config?.ticker, name: config?.name, value: nil, currency: "EUR", date: today)
+        items.append(URLQueryItem(name: "currency", value: "eur"))
+        items.append(URLQueryItem(name: "period", value: "1y"))
+        var components = URLComponents(string: auCoffreSeriesURL)
+        components?.queryItems = items
+        return components?.url
     }
     
-    // Stub: SwiftSoup not available, cannot scrape historical data
-    func scrapeAuCoffreHistorical(isin: String) async -> [Price] {
-        log("[AuCOFFRE Historical] SwiftSoup not available, cannot scrape historical data")
-        return []
+    /// Parses `{"candles":[[timestamp_ms, open, high, low, close], ...]}`, keeping one close per day.
+    static func parseAuCoffreSeries(_ data: Data, isin: String) -> [Price] {
+        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let candles = json["candles"] as? [[Any]] else { return [] }
+        var closes: [String: Double] = [:]
+        for candle in candles {
+            guard candle.count >= 5,
+                  let timestampMs = (candle[0] as? NSNumber)?.doubleValue,
+                  let close = (candle[4] as? NSNumber)?.doubleValue, close > 0 else { continue }
+            let day = AppDateFormatter.yearMonthDay.string(from: Date(timeIntervalSince1970: timestampMs / 1000))
+            closes[day] = close
+        }
+        return closes
+            .map { Price(id: nil, isin: isin, date: $0.key, value: $0.value, currency: "EUR") }
+            .sorted { $0.date < $1.date }
     }
-#endif
     
     private func extractEuroPrice(from text: String) -> Double? {
         // Extract price after € symbol

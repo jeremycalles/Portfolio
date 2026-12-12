@@ -5,5 +5,6 @@ Compare your portfolio with your own categories, and read trends with moving ave
 • Gold / Oil: a new card shows how many barrels of Brent crude an ounce of gold buys, with its own chart.
 • Swiping on a chart now scrolls the page; touch and hold to read values.
 • Your portfolio line keeps one colour, holding pages no longer show a blank gap, and quantities use your region's number format.
+• Coin prices (Napoléon, Vera Max, Vera Silver): the app now reads the price provider’s new service. Prices return once the provider publishes them again.
 
 Your portfolio stays under your control: no account, no bank connection, no analytics.

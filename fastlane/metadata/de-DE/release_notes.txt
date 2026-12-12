@@ -5,6 +5,7 @@ Vergleichen Sie Ihr Depot mit Ihren eigenen Kategorien und erkennen Sie Trends m
 • Gold / Öl: Eine neue Karte zeigt, wie viele Barrel Brent eine Unze Gold kauft, mit eigenem Diagramm.
 • Wischen auf einem Diagramm scrollt jetzt die Seite; halten Sie den Finger, um Werte abzulesen.
 • Die Depotlinie behält eine Farbe, Positionsseiten haben keine leere Lücke mehr und Stückzahlen nutzen das Zahlenformat Ihrer Region.
+• Münzpreise (Napoléon, Vera Max, Vera Silver): Die App nutzt nun den neuen Dienst des Preisanbieters. Die Preise erscheinen wieder, sobald der Anbieter sie erneut veröffentlicht.
 
 Ihr Depot bleibt unter Ihrer Kontrolle: kein Konto, keine Bankverbindung, keine Analyse.
 

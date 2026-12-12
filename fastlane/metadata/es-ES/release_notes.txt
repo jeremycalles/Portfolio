@@ -5,6 +5,7 @@ Compara tu cartera con tus propias categorías y lee las tendencias con medias m
 • Oro / Petróleo: una nueva tarjeta muestra cuántos barriles de Brent compra una onza de oro, con su propio gráfico.
 • Deslizar sobre un gráfico ahora desplaza la página; mantén pulsado para leer los valores.
 • La línea de la cartera mantiene un solo color, las fichas de posición ya no muestran un espacio vacío y las cantidades usan el formato numérico de tu región.
+• Precios de monedas (Napoléon, Vera Max, Vera Silver): la app usa ahora el nuevo servicio del proveedor de precios. Los precios volverán cuando el proveedor los publique de nuevo.
 
 Tu cartera sigue bajo tu control: sin cuenta, sin conexión bancaria, sin analítica.
 

@@ -5,6 +5,7 @@ Vergelijk je portefeuille met je eigen categorieën en lees trends af met voorts
 • Goud / Olie: een nieuwe kaart toont hoeveel vaten Brent je met een ons goud koopt, met een eigen grafiek.
 • Vegen over een grafiek scrolt nu de pagina; houd je vinger vast om waarden af te lezen.
 • De portefeuillelijn houdt één kleur, positiepagina's tonen geen lege ruimte meer en aantallen volgen de getalnotatie van je regio.
+• Muntprijzen (Napoléon, Vera Max, Vera Silver): de app gebruikt nu de nieuwe dienst van de prijsleverancier. De prijzen keren terug zodra die ze weer publiceert.
 
 Je portefeuille blijft onder jouw controle: geen account, geen bankkoppeling, geen analytics.
 

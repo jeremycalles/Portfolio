@@ -5,5 +5,6 @@ Comparez votre portefeuille à vos propres catégories et lisez les tendances av
 • Or / Pétrole : une nouvelle carte indique combien de barils de Brent achète une once d’or, avec son propre graphique.
 • Glisser sur un graphique fait désormais défiler la page ; maintenez le doigt pour lire les valeurs.
 • La courbe du portefeuille garde une seule couleur, les fiches de position n’ont plus d’espace vide et les quantités suivent le format de nombre de votre région.
+• Cours des pièces (Napoléon, Vera Max, Vera Silver) : l’app utilise le nouveau service du fournisseur de cours. Les prix reviendront dès qu’il les publiera à nouveau.
 
 Vous gardez le contrôle : sans compte, sans connexion bancaire, sans analyse d’usage.

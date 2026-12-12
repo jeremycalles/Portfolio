@@ -37,7 +37,7 @@ Apple limits keywords to 100 characters. Avoid repeating words from the existing
 | it | 98/100 | `fondi,NAV,bitcoin,argento,ISIN,patrimonio,offline,privacy,moneta,broker,contanti,obbligazioni,cash` |
 | nl-NL | 97/100 | `fonds,NAV,bitcoin,zilver,ISIN,vermogen,offline,privacy,munt,broker,cash,depot,belegging,obligatie` |
 
-## What’s New — English (1.2.0)
+## What’s New — English (1.2.1)
 
 Compare your portfolio with your own categories, and read trends with moving averages.
 
@@ -46,6 +46,7 @@ Compare your portfolio with your own categories, and read trends with moving ave
 • Gold / Oil: a new card shows how many barrels of Brent crude an ounce of gold buys, with its own chart.
 • Swiping on a chart now scrolls the page; touch and hold to read values.
 • Your portfolio line keeps one color, holding pages no longer show a blank gap, and quantities use your region's number format.
+• Coin prices (Napoléon, Vera Max, Vera Silver): the app now reads the price provider’s new service. Prices return once the provider publishes them again.
 
 Your portfolio stays under your control: no account, no bank connection, no analytics.
 

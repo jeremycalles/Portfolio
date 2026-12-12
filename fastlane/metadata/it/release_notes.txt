@@ -5,6 +5,7 @@ Confronta il tuo portafoglio con le tue categorie e leggi le tendenze con le med
 • Oro / Petrolio: una nuova scheda mostra quanti barili di Brent compra un'oncia d'oro, con il suo grafico.
 • Scorrere su un grafico ora fa scorrere la pagina; tieni premuto per leggere i valori.
 • La linea del portafoglio mantiene un solo colore, le pagine delle posizioni non hanno più uno spazio vuoto e le quantità usano il formato numerico della tua regione.
+• Prezzi delle monete (Napoléon, Vera Max, Vera Silver): l’app ora usa il nuovo servizio del fornitore di prezzi. I prezzi torneranno quando il fornitore li pubblicherà di nuovo.
 
 Il tuo portafoglio resta sotto il tuo controllo: nessun account, nessun collegamento bancario, nessuna analisi.
 
